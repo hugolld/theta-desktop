@@ -15,6 +15,11 @@ import type {
   SessionRecord,
   WorkspaceRecord,
 } from "../../contracts/desktop-state";
+import {
+  listProcessGroup,
+  waitForProcessGroupExit,
+  type LeftoverProcess,
+} from "./close-guard";
 import { resolvePackagedAppExecutable } from "./packaged-app";
 import { TINY_PNG_BASE64 } from "./native-input";
 
@@ -344,22 +349,25 @@ function createDesktopHarness(electronApp: ElectronApplication): DesktopHarness 
         appProcess.exitCode === null && appProcess.signalCode === null
           ? "is still running"
           : `exited (${appProcess.exitCode ?? appProcess.signalCode})`;
-      const leftovers = await processGroupListing(appProcess.pid);
+      const leftovers = await listProcessGroup(appProcess.pid);
+      const groupId = appProcess.pid;
       // Playwright launches the app as a process group leader, so this also ends the
       // processes it started that still hold its output pipes.
-      if (appProcess.pid && process.platform !== "win32") {
+      if (groupId && process.platform !== "win32") {
         try {
-          process.kill(-appProcess.pid, "SIGKILL");
+          process.kill(-groupId, "SIGKILL");
         } catch {
           // The group is already gone.
         }
       } else {
         appProcess.kill("SIGKILL");
       }
+      const reaped = groupId ? await waitForProcessGroupExit(groupId) : null;
       throw new Error(
         [
           `The app did not finish closing within ${APP_EXIT_TIMEOUT_MS / 1000} s of quitting, so it was killed. The app ${exitState}.`,
-          `Processes left in its group:\n${leftovers}`,
+          `Reaped after SIGKILL: ${reaped === null ? "not checked on this platform" : reaped ? "yes" : "no"}`,
+          `Processes left in its group:\n${leftovers.map(formatLeftoverProcess).join("\n") || "(none)"}`,
           `Last app output:\n${outputTail.join("\n")}`,
         ].join("\n"),
       );
@@ -367,17 +375,16 @@ function createDesktopHarness(electronApp: ElectronApplication): DesktopHarness 
   };
 }
 
-async function processGroupListing(groupId: number | undefined): Promise<string> {
-  if (!groupId || process.platform === "win32") return "(not listed on this platform)";
-  try {
-    const { stdout } = await execFileAsync("ps", ["-A", "-o", "pid=,pgid=,command="], {
-      timeout: 5_000,
-    });
-    const rows = stdout.split("\n").filter((row) => row.trim().split(/\s+/)[1] === String(groupId));
-    return rows.join("\n") || "(none)";
-  } catch (error) {
-    return `(ps failed: ${String(error)})`;
-  }
+function formatLeftoverProcess(leftover: LeftoverProcess): string {
+  return [
+    `pid=${leftover.pid}`,
+    `ppid=${leftover.ppid}`,
+    `pgid=${leftover.pgid}`,
+    `stat=${leftover.stat}`,
+    `etime=${leftover.etime}`,
+    `wchan=${leftover.wchan}`,
+    leftover.command,
+  ].join(" ");
 }
 
 async function focusElectronAppProcess(electronApp: ElectronApplication): Promise<void> {
