@@ -92,6 +92,9 @@ type ExtensionProviderRegistration = ReturnType<
 type ExtensionNativeProviderRegistration = ReturnType<
   DefaultResourceLoader["getExtensions"]
 >["runtime"]["pendingNativeProviderRegistrations"][number];
+type ExtensionVirtualModelRegistration = ReturnType<
+  DefaultResourceLoader["getExtensions"]
+>["runtime"]["pendingVirtualModelRegistrations"][number];
 type ProviderAuthStatus = ReturnType<ModelRuntime["getProviderAuthStatus"]>;
 type StoredCredentialType = Awaited<ReturnType<ModelRuntime["listCredentials"]>>[number]["type"];
 type LoginAuthType = Parameters<ModelRuntime["login"]>[1];
@@ -617,14 +620,15 @@ export class RuntimeSupervisor implements RuntimeResourceDriver {
   }
 
   /**
-   * Drain the providers this workspace's extensions registered while loading.
+   * Drain the providers and virtual models this workspace's extensions registered while loading.
    *
-   * `pi` queues `pi.registerProvider()` calls made during extension load on the
-   * resource loader's extension runtime and flushes them when session services are
-   * created (`createAgentSessionServices`). The runtime snapshot never goes through
-   * that path, so without this the model list only ever shows built-ins,
-   * `models.json` providers, and custom providers — extension-provided models are
-   * invisible in settings and pickers even though sessions can use them.
+   * `pi` queues `pi.registerProvider()`, `pi.registerNativeProvider()`, and
+   * `pi.registerVirtualModel()` calls made during extension load on the resource loader's
+   * extension runtime and flushes all three queues when session services are created
+   * (`createAgentSessionServices`). The runtime snapshot never goes through that path, so
+   * without this the model list only ever shows built-ins, `models.json` providers, and
+   * custom providers — extension-provided models and virtual models are invisible in
+   * settings and pickers even though sessions can use them.
    *
    * Each reload replays every enabled extension, so the drained queue is the
    * workspace's complete current set: providers whose extension was disabled or
@@ -638,13 +642,16 @@ export class RuntimeSupervisor implements RuntimeResourceDriver {
   private drainExtensionProviders(resourceLoader: DefaultResourceLoader): {
     readonly registrations: ExtensionProviderRegistration[];
     readonly nativeRegistrations: ExtensionNativeProviderRegistration[];
+    readonly virtualRegistrations: ExtensionVirtualModelRegistration[];
   } {
     const { runtime } = resourceLoader.getExtensions();
     const registrations = [...runtime.pendingProviderRegistrations];
     const nativeRegistrations = [...runtime.pendingNativeProviderRegistrations];
+    const virtualRegistrations = [...runtime.pendingVirtualModelRegistrations];
     runtime.pendingProviderRegistrations = [];
     runtime.pendingNativeProviderRegistrations = [];
-    return { registrations, nativeRegistrations };
+    runtime.pendingVirtualModelRegistrations = [];
+    return { registrations, nativeRegistrations, virtualRegistrations };
   }
 
   private async applyExtensionProviders(resourceLoader: DefaultResourceLoader): Promise<{
@@ -653,7 +660,11 @@ export class RuntimeSupervisor implements RuntimeResourceDriver {
     readonly acceptedNative: ExtensionNativeProviderRegistration[];
   }> {
     const drained = this.drainExtensionProviders(resourceLoader);
-    return this.buildWorkspaceModelRuntime(drained.registrations, drained.nativeRegistrations);
+    return this.buildWorkspaceModelRuntime(
+      drained.registrations,
+      drained.nativeRegistrations,
+      drained.virtualRegistrations,
+    );
   }
 
   /**
@@ -666,6 +677,7 @@ export class RuntimeSupervisor implements RuntimeResourceDriver {
   private async buildWorkspaceModelRuntime(
     registrations: readonly ExtensionProviderRegistration[],
     nativeRegistrations: readonly ExtensionNativeProviderRegistration[],
+    virtualRegistrations: readonly ExtensionVirtualModelRegistration[],
   ): Promise<{
     readonly runtime: ModelRuntime;
     readonly accepted: ExtensionProviderRegistration[];
@@ -701,6 +713,18 @@ export class RuntimeSupervisor implements RuntimeResourceDriver {
       } catch (error) {
         console.warn(
           `[theta] Extension "${extensionPath}" failed to register native provider "${provider.id}": ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        );
+      }
+    }
+    for (const registration of virtualRegistrations) {
+      const { definition, extensionPath } = registration;
+      try {
+        runtime.registerVirtualModel(definition);
+      } catch (error) {
+        console.warn(
+          `[theta] Extension "${extensionPath}" failed to register virtual model "${definition.provider}/${definition.id}": ${
             error instanceof Error ? error.message : String(error)
           }`,
         );

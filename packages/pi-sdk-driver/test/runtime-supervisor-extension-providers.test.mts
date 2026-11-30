@@ -11,6 +11,11 @@ const JSON_PROVIDER = "json-test-provider";
 const JSON_MODEL = "json-test-model";
 const FILE_PROVIDER = "file-test-provider";
 const FILE_MODEL = "file-test-model";
+const VIRTUAL_PROVIDER = "theta";
+const VIRTUAL_MODEL = "auto";
+const VIRTUAL_PHYSICAL_MODEL = "scripted";
+const COLLIDE_PROVIDER = "collide-provider";
+const COLLIDE_MODEL = "dup";
 
 function extensionSource(
   providerId: string,
@@ -337,5 +342,194 @@ await test("extension providers survive a runtime refresh", async () => {
       (model) => model.providerId === EXTENSION_PROVIDER && model.modelId === EXTENSION_MODEL,
     ),
     "extension-registered provider should still be listed after refreshRuntime",
+  );
+});
+
+const VIRTUAL_EXTENSION_SOURCE = `export default async function virtualModelExtension(pi) {
+  pi.registerProvider(${JSON.stringify(VIRTUAL_PROVIDER)}, {
+    baseUrl: "http://localhost:9/v1",
+    apiKey: "test-key",
+    api: "openai-completions",
+    models: [
+      {
+        id: ${JSON.stringify(VIRTUAL_PHYSICAL_MODEL)},
+        name: "Scripted",
+        reasoning: false,
+        input: ["text"],
+        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+        contextWindow: 128000,
+        maxTokens: 16384,
+      },
+    ],
+  });
+  pi.registerVirtualModel({
+    provider: ${JSON.stringify(VIRTUAL_PROVIDER)},
+    id: ${JSON.stringify(VIRTUAL_MODEL)},
+    name: "Auto",
+    thinkingLevels: ["low", "high"],
+    route(request, ctx) {
+      return {
+        model: ctx.modelRegistry.find(${JSON.stringify(VIRTUAL_PROVIDER)}, ${JSON.stringify(VIRTUAL_PHYSICAL_MODEL)}),
+        thinkingLevel: "low",
+      };
+    },
+  });
+}
+`;
+
+const COLLIDING_EXTENSION_SOURCE = `export default async function collidingVirtualModelExtension(pi) {
+  pi.registerProvider(${JSON.stringify(COLLIDE_PROVIDER)}, {
+    baseUrl: "http://localhost:9/v1",
+    apiKey: "test-key",
+    api: "openai-completions",
+    models: [
+      {
+        id: ${JSON.stringify(COLLIDE_MODEL)},
+        name: "Physical Dup",
+        reasoning: false,
+        input: ["text"],
+        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+        contextWindow: 128000,
+        maxTokens: 16384,
+      },
+    ],
+  });
+  pi.registerProvider(${JSON.stringify(VIRTUAL_PROVIDER)}, {
+    baseUrl: "http://localhost:9/v1",
+    apiKey: "test-key",
+    api: "openai-completions",
+    models: [
+      {
+        id: ${JSON.stringify(VIRTUAL_PHYSICAL_MODEL)},
+        name: "Scripted",
+        reasoning: false,
+        input: ["text"],
+        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+        contextWindow: 128000,
+        maxTokens: 16384,
+      },
+    ],
+  });
+  pi.registerVirtualModel({
+    provider: ${JSON.stringify(COLLIDE_PROVIDER)},
+    id: ${JSON.stringify(COLLIDE_MODEL)},
+    name: "Collides",
+    route(request, ctx) {
+      return {
+        model: ctx.modelRegistry.find(${JSON.stringify(VIRTUAL_PROVIDER)}, ${JSON.stringify(VIRTUAL_PHYSICAL_MODEL)}),
+        thinkingLevel: "low",
+      };
+    },
+  });
+  pi.registerVirtualModel({
+    provider: ${JSON.stringify(VIRTUAL_PROVIDER)},
+    id: ${JSON.stringify(VIRTUAL_MODEL)},
+    name: "Auto",
+    thinkingLevels: ["low", "high"],
+    route(request, ctx) {
+      return {
+        model: ctx.modelRegistry.find(${JSON.stringify(VIRTUAL_PROVIDER)}, ${JSON.stringify(VIRTUAL_PHYSICAL_MODEL)}),
+        thinkingLevel: "low",
+      };
+    },
+  });
+}
+`;
+
+async function createVirtualExtensionWorkspace(extensionSource: string): Promise<{
+  agentDir: string;
+  workspacePath: string;
+  extensionPath: string;
+}> {
+  const { agentDir, workspacePath } = await createAgentDir();
+  const extensionPath = join(agentDir, "extensions", "virtual-model.ts");
+  await mkdir(join(agentDir, "extensions"), { recursive: true });
+  await writeFile(extensionPath, extensionSource);
+  return { agentDir, workspacePath, extensionPath };
+}
+
+await test("runtime snapshot includes a virtual model registered by an extension", async () => {
+  const { agentDir, workspacePath } =
+    await createVirtualExtensionWorkspace(VIRTUAL_EXTENSION_SOURCE);
+  const supervisor = new RuntimeSupervisor({ agentDir });
+  const workspace = { workspaceId: "workspace-1", path: workspacePath };
+
+  const snapshot = await supervisor.getRuntimeSnapshot(workspace);
+
+  const virtualModel = snapshot.models.find(
+    (model) => model.providerId === VIRTUAL_PROVIDER && model.modelId === VIRTUAL_MODEL,
+  );
+  assert.ok(virtualModel, "virtual model should be listed in the runtime snapshot");
+  assert.equal(virtualModel.available, true, "virtual model should be available");
+  assert.equal(virtualModel.label, "Auto");
+});
+
+await test("a virtual model registration that throws warns once and leaves the others intact", async () => {
+  const { agentDir, workspacePath, extensionPath } = await createVirtualExtensionWorkspace(
+    COLLIDING_EXTENSION_SOURCE,
+  );
+  const supervisor = new RuntimeSupervisor({ agentDir });
+  const workspace = { workspaceId: "workspace-1", path: workspacePath };
+
+  const warns: unknown[] = [];
+  const originalWarn = console.warn;
+  console.warn = (message: unknown) => {
+    warns.push(message);
+  };
+  try {
+    const snapshot = await supervisor.getRuntimeSnapshot(workspace);
+    const registrationWarnings = warns.filter((message) =>
+      String(message).includes("failed to register virtual model"),
+    );
+    assert.equal(registrationWarnings.length, 1, "exactly one virtual registration should warn");
+    assert.ok(
+      String(registrationWarnings[0]).includes(extensionPath),
+      "the warning should name the extension path",
+    );
+    assert.ok(
+      String(registrationWarnings[0]).includes(`${COLLIDE_PROVIDER}/${COLLIDE_MODEL}`),
+      "the warning should name the colliding virtual model",
+    );
+    assert.ok(
+      snapshot.models.some(
+        (model) => model.providerId === VIRTUAL_PROVIDER && model.modelId === VIRTUAL_MODEL,
+      ),
+      "the other virtual registration must still be listed",
+    );
+  } finally {
+    console.warn = originalWarn;
+  }
+});
+
+await test("a workspace with no virtual registration lists none", async () => {
+  const { agentDir, workspacePath } = await createAgentDir();
+  const supervisor = createSupervisor(agentDir);
+  const workspace = { workspaceId: "workspace-1", path: workspacePath };
+
+  const snapshot = await supervisor.getRuntimeSnapshot(workspace);
+
+  assert.ok(
+    !snapshot.models.some(
+      (model) => model.providerId === VIRTUAL_PROVIDER && model.modelId === VIRTUAL_MODEL,
+    ),
+    "no virtual model should be listed without a virtual registration",
+  );
+  assert.deepEqual(modelKeys(snapshot, "ext-test"), [`${EXTENSION_PROVIDER}:${EXTENSION_MODEL}`]);
+});
+
+await test("a virtual model survives a runtime refresh", async () => {
+  const { agentDir, workspacePath } =
+    await createVirtualExtensionWorkspace(VIRTUAL_EXTENSION_SOURCE);
+  const supervisor = new RuntimeSupervisor({ agentDir });
+  const workspace = { workspaceId: "workspace-1", path: workspacePath };
+
+  await supervisor.getRuntimeSnapshot(workspace);
+  const refreshed = await supervisor.refreshRuntime(workspace);
+
+  assert.ok(
+    refreshed.models.some(
+      (model) => model.providerId === VIRTUAL_PROVIDER && model.modelId === VIRTUAL_MODEL,
+    ),
+    "virtual model should still be listed after refreshRuntime",
   );
 });
