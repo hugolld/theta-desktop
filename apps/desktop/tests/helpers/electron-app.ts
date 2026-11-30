@@ -16,6 +16,7 @@ import type {
   WorkspaceRecord,
 } from "../../contracts/desktop-state";
 import {
+  classifyCloseTimeout,
   listProcessGroup,
   waitForProcessGroupExit,
   type LeftoverProcess,
@@ -76,7 +77,7 @@ export interface DesktopHarness {
   electronApp: ElectronApplication;
   firstWindow(): Promise<Page>;
   focusWindow(): Promise<void>;
-  close(): Promise<void>;
+  close(options?: { readonly tolerateOrphanChildren?: boolean }): Promise<void>;
 }
 
 export interface LaunchDesktopOptions {
@@ -319,7 +320,7 @@ function createDesktopHarness(electronApp: ElectronApplication): DesktopHarness 
         )
         .toBe(true);
     },
-    close: async () => {
+    close: async (options: { readonly tolerateOrphanChildren?: boolean } = {}) => {
       // Playwright waits with no bound until the app and every process holding its output
       // pipes are gone, and the worker's teardown then hangs on the same wait. Log quit's
       // progress to the output and fail fast instead.
@@ -350,9 +351,16 @@ function createDesktopHarness(electronApp: ElectronApplication): DesktopHarness 
           ? "is still running"
           : `exited (${appProcess.exitCode ?? appProcess.signalCode})`;
       const leftovers = await listProcessGroup(appProcess.pid);
+      const decision = classifyCloseTimeout({
+        exitCode: appProcess.exitCode,
+        signalCode: appProcess.signalCode,
+        tolerateOrphanChildren: options.tolerateOrphanChildren === true,
+        leftovers,
+      });
       const groupId = appProcess.pid;
       // Playwright launches the app as a process group leader, so this also ends the
       // processes it started that still hold its output pipes.
+      const killedAt = Date.now();
       if (groupId && process.platform !== "win32") {
         try {
           process.kill(-groupId, "SIGKILL");
@@ -363,14 +371,29 @@ function createDesktopHarness(electronApp: ElectronApplication): DesktopHarness 
         appProcess.kill("SIGKILL");
       }
       const reaped = groupId ? await waitForProcessGroupExit(groupId) : null;
-      throw new Error(
-        [
-          `The app did not finish closing within ${APP_EXIT_TIMEOUT_MS / 1000} s of quitting, so it was killed. The app ${exitState}.`,
-          `Reaped after SIGKILL: ${reaped === null ? "not checked on this platform" : reaped ? "yes" : "no"}`,
-          `Processes left in its group:\n${leftovers.map(formatLeftoverProcess).join("\n") || "(none)"}`,
-          `Last app output:\n${outputTail.join("\n")}`,
-        ].join("\n"),
+      if (decision.action === "throw") {
+        throw new Error(
+          [
+            `The app did not finish closing within ${APP_EXIT_TIMEOUT_MS / 1000} s of quitting, so it was killed. The app ${exitState}: ${decision.reason}.`,
+            `Reaped after SIGKILL: ${reaped === null ? "not checked on this platform" : reaped ? "yes" : "no"}`,
+            `Processes left in its group:\n${leftovers.map(formatLeftoverProcess).join("\n") || "(none)"}`,
+            `Last app output:\n${outputTail.join("\n")}`,
+          ].join("\n"),
+        );
+      }
+      const reapMs = Date.now() - killedAt;
+      const reapOutcome =
+        reaped === true
+          ? `killed the group and reaped it in ${reapMs} ms`
+          : reaped === false
+            ? `sent SIGKILL to the group, which was still alive after ${reapMs} ms`
+            : "sent SIGKILL to the app process; the group was not checked on this platform";
+      process.stderr.write(
+        `[test quit] app quit cleanly (exit 0) but ${leftovers.length} orphan process(es) in its group held the output pipes; ${reapOutcome} (orphan tolerance).\n`,
       );
+      for (const leftover of leftovers) {
+        process.stderr.write(`[test quit] leftover ${formatLeftoverProcess(leftover)}\n`);
+      }
     },
   };
 }

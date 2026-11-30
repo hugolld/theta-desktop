@@ -84,3 +84,32 @@ export async function waitForProcessGroupExit(
     await new Promise((resolve) => setTimeout(resolve, 150));
   }
 }
+
+export type CloseTimeoutDecision =
+  { readonly action: "reap" } | { readonly action: "throw"; readonly reason: string };
+
+export function classifyCloseTimeout(input: {
+  exitCode: number | null;
+  signalCode: NodeJS.Signals | null;
+  tolerateOrphanChildren: boolean;
+  leftovers: readonly LeftoverProcess[];
+}): CloseTimeoutDecision {
+  const { exitCode, signalCode, tolerateOrphanChildren, leftovers } = input;
+  const throwDecision = (reason: string): CloseTimeoutDecision => ({ action: "throw", reason });
+  if (exitCode === null && signalCode === null) {
+    return throwDecision("the main process is still running");
+  }
+  if (signalCode !== null) {
+    return throwDecision(`the main process died to a signal (${signalCode})`);
+  }
+  if (exitCode !== 0) {
+    return throwDecision(`the main process exited with code ${exitCode}`);
+  }
+  if (leftovers.length === 0) {
+    return throwDecision("no leftover process holds its pipes, so the hang is elsewhere");
+  }
+  if (!tolerateOrphanChildren) {
+    return throwDecision("orphan tolerance is not enabled for this close");
+  }
+  return { action: "reap" };
+}

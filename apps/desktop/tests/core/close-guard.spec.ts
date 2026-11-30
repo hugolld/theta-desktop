@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { parseProcessGroupListing, type LeftoverProcess } from "../helpers/close-guard";
+import {
+  classifyCloseTimeout,
+  parseProcessGroupListing,
+  type LeftoverProcess,
+} from "../helpers/close-guard";
 
 const ENRICHED_COLUMNS = ["pid", "ppid", "pgid", "stat", "etime", "wchan", "command"];
 const FALLBACK_COLUMNS = ["pid", "ppid", "pgid", "stat", "etime", "command"];
@@ -16,6 +20,75 @@ const orphanZygote: LeftoverProcess = {
   command:
     "/home/runner/work/theta-desktop/theta-desktop/node_modules/electron/dist/electron --type=zygote --no-sandbox",
 };
+
+test("classifyCloseTimeout throws while the main process runs, whatever the leftovers say", () => {
+  expect(
+    classifyCloseTimeout({
+      exitCode: null,
+      signalCode: null,
+      tolerateOrphanChildren: true,
+      leftovers: [orphanZygote],
+    }),
+  ).toEqual({ action: "throw", reason: "the main process is still running" });
+});
+
+test("classifyCloseTimeout throws when the main process died to a signal", () => {
+  expect(
+    classifyCloseTimeout({
+      exitCode: null,
+      signalCode: "SIGKILL",
+      tolerateOrphanChildren: true,
+      leftovers: [orphanZygote],
+    }),
+  ).toEqual({ action: "throw", reason: "the main process died to a signal (SIGKILL)" });
+});
+
+test("classifyCloseTimeout throws when the main process exited nonzero", () => {
+  expect(
+    classifyCloseTimeout({
+      exitCode: 1,
+      signalCode: null,
+      tolerateOrphanChildren: true,
+      leftovers: [orphanZygote],
+    }),
+  ).toEqual({ action: "throw", reason: "the main process exited with code 1" });
+});
+
+test("classifyCloseTimeout throws when no leftover process holds the pipes", () => {
+  expect(
+    classifyCloseTimeout({
+      exitCode: 0,
+      signalCode: null,
+      tolerateOrphanChildren: true,
+      leftovers: [],
+    }),
+  ).toEqual({
+    action: "throw",
+    reason: "no leftover process holds its pipes, so the hang is elsewhere",
+  });
+});
+
+test("classifyCloseTimeout throws for exit 0 orphans without the opt-in", () => {
+  expect(
+    classifyCloseTimeout({
+      exitCode: 0,
+      signalCode: null,
+      tolerateOrphanChildren: false,
+      leftovers: [orphanZygote],
+    }),
+  ).toEqual({ action: "throw", reason: "orphan tolerance is not enabled for this close" });
+});
+
+test("classifyCloseTimeout reaps exit 0 orphans under the opt-in", () => {
+  expect(
+    classifyCloseTimeout({
+      exitCode: 0,
+      signalCode: null,
+      tolerateOrphanChildren: true,
+      leftovers: [orphanZygote, orphanZygote],
+    }),
+  ).toEqual({ action: "reap" });
+});
 
 test("parseProcessGroupListing keeps only the requested group from an enriched Linux listing", () => {
   const stdout = [
