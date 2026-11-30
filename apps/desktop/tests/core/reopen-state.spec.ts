@@ -155,6 +155,6 @@ test("reopens persisted folders and thread state while a saved running session k
     const processType = await secondRun.electronApp.evaluate(() => process.type);
     expect(processType).toBe("browser");
   } finally {
-    await secondRun.close();
+    await secondRun.close({ tolerateOrphanChildren: true });
   }
 });
