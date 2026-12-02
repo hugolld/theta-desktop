@@ -145,6 +145,18 @@
   z-index: 80;
 }
 
+/* The toggle sits at the start edge, so its tooltip grows from the left instead of
+ * centering under the button and clipping at the window edge. */
+.sidebar-toggle__tooltip {
+  left: 0;
+  transform: translateY(-2px);
+}
+
+.sidebar-toggle:hover .sidebar-toggle__tooltip,
+.sidebar-toggle:focus-within .sidebar-toggle__tooltip {
+  transform: none;
+}
+
 /* Desktop with the sidebar open: start after the sidebar column, with the same
  * 16px inset as the topbar's end padding, and push the title past the toggle. */
 .shell:not(.shell--sidebar-collapsed) .sidebar-toggle {
@@ -157,15 +169,22 @@
   );
 }
 
-/* Narrow window: the sidebar is an overlay drawer, so the toggle keeps its
- * titlebar position above the drawer and the topbar keeps its original inset. */
+/* Custom window frame (Linux and browser mode) draws no traffic lights, so a
+ * collapsed toggle can use the same 16px inset as the side-panel button. macOS
+ * keeps the 86px inset that clears its traffic lights. */
+:root:has(.window-frame) .shell {
+  --titlebar-toggle-left: var(--titlebar-toggle-main-gap);
+}
+
+/* Narrow window: the sidebar is an overlay drawer over the full-width topbar, so
+ * the toggle keeps the collapsed inset and the title clears it. */
 @media (max-width: 760px) {
   .shell:not(.shell--sidebar-collapsed) .sidebar-toggle {
     left: var(--titlebar-toggle-left);
   }
 
   .shell:not(.shell--sidebar-collapsed) .topbar {
-    padding-left: var(--space-4);
+    padding-left: var(--titlebar-collapsed-main-padding-left);
   }
 }
 
