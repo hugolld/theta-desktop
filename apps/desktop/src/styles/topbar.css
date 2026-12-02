@@ -135,12 +135,38 @@
   transform: none;
 }
 
+/* Sits in the topbar row at the start edge, mirroring the side-panel toggle at its end.
+ * 9px centers the 30px button in the 48px topbar. */
 .sidebar-toggle {
   -webkit-app-region: no-drag;
   position: absolute;
-  top: 11px;
+  top: 9px;
   left: var(--titlebar-toggle-left);
   z-index: 80;
+}
+
+/* Desktop with the sidebar open: start after the sidebar column, with the same
+ * 16px inset as the topbar's end padding, and push the title past the toggle. */
+.shell:not(.shell--sidebar-collapsed) .sidebar-toggle {
+  left: calc(min(var(--sidebar-width), 45vw) + var(--titlebar-toggle-main-gap));
+}
+
+.shell:not(.shell--sidebar-collapsed) .topbar {
+  padding-left: calc(
+    var(--titlebar-toggle-main-gap) + var(--titlebar-toggle-size) + var(--space-2)
+  );
+}
+
+/* Narrow window: the sidebar is an overlay drawer, so the toggle keeps its
+ * titlebar position above the drawer and the topbar keeps its original inset. */
+@media (max-width: 760px) {
+  .shell:not(.shell--sidebar-collapsed) .sidebar-toggle {
+    left: var(--titlebar-toggle-left);
+  }
+
+  .shell:not(.shell--sidebar-collapsed) .topbar {
+    padding-left: var(--space-4);
+  }
 }
 
 .sidebar-toggle__button {
