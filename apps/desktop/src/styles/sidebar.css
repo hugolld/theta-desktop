@@ -31,11 +31,13 @@
 }
 
 .sidebar {
+  --sidebar-footer-height: 52px;
   position: relative;
   /* A remembered width never crowds out the main area on a smaller window. */
   width: min(var(--sidebar-width), 45vw);
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  /* The footer floats over the list (glass), so it takes no grid row. */
+  grid-template-rows: auto 1fr;
   overflow: hidden;
   background: var(--sidebar);
   border-right: 1px solid var(--line);
@@ -115,6 +117,8 @@
   /* Keeps the scrollbar clear of the resize handle on the right edge. */
   margin-right: 4px;
   padding-right: 8px;
+  /* The list scrolls under the glass footer; leave room so the last row clears it. */
+  padding-bottom: calc(var(--sidebar-footer-height) + var(--space-2));
 }
 
 .section__head {
@@ -953,13 +957,37 @@
   padding-left: 0;
 }
 
-/* Account placeholder on the left, Settings cog on the right; sizing of the cog comes from `.icon-button`. */
+/* Glass footer: floats over the bottom of the list, which scrolls underneath it.
+ * Account placeholder on the left, Settings cog on the right; the cog's size comes
+ * from `.icon-button`. The blur sits on a pseudo-element that reaches above the bar
+ * and is masked to fade in, so rows dissolve into the bar instead of being cut. */
 .sidebar__footer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  height: var(--sidebar-footer-height);
+  padding: 0 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-top: 1px solid var(--line);
+}
+
+.sidebar__footer::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--space-4) * -1) 0 0;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--sidebar) 72%, transparent) var(--space-4)
+  );
+  backdrop-filter: var(--glass-blur) var(--glass-saturation);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--space-4));
+  pointer-events: none;
 }
 
 .sidebar__account {
