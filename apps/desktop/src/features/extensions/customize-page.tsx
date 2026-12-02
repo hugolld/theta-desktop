@@ -98,11 +98,11 @@ export function CustomizePage({
   };
 
   return (
-    <section className="canvas">
+    <section className="canvas" data-testid={`${tab}-surface`}>
       <div className="conversation settings-view">
         <header className="view-header">
           <div>
-            <h1 className="view-header__title">Skills and extensions</h1>
+            <h1 className="view-header__title">Customize</h1>
             <p className="view-header__body">
               Reusable workflows and runtime add-ons pi loads for{" "}
               {workspace?.name ?? "this workspace"}.

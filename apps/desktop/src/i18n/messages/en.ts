@@ -152,10 +152,8 @@ export const en = {
   "settings.nav.providers": "Providers",
   "settings.nav.models": "Models",
   "settings.nav.mcp": "MCP servers",
-  "settings.nav.customize": "Skills and extensions",
   "settings.group.app": "App",
   "settings.group.agent": "Agent",
-  "settings.group.customize": "Customize",
   "settings.section.general.description": "App and runtime defaults.",
   "settings.section.appearance.description":
     "Choose light, dark or system mode and a color preset.",

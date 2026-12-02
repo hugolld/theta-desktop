@@ -486,7 +486,7 @@ export function Sidebar(props: SidebarProps) {
             <span>Scheduled</span>
           </button>
           <button
-            className="sidebar__nav-item"
+            className={`sidebar__nav-item ${activeView === "skills" || activeView === "extensions" ? "sidebar__nav-item--active" : ""}`}
             type="button"
             data-testid="sidebar-customize"
             onClick={() =>

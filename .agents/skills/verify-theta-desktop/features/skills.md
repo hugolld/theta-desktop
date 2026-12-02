@@ -10,7 +10,7 @@ Users browse workspace skills, inspect a skill, and insert its command into the 
 
 ## How to get to it (user POV)
 
-- Click Customize in the sidebar (it opens on the Skills tab), or Settings → Skills and extensions, choose a skill row to open its detail page, then Try. Escape or "All skills" returns to the list.
+- Click Customize in the sidebar (it opens in the main pane on the Skills tab, and the Customize item stays highlighted), choose a skill row to open its detail page, then Try. Escape or "All skills" returns to the list.
 - The page has Skills and Extensions tabs with counts, Search, a workspace picker, Refresh, and New skill. The detail page also has Open folder. Try returns to Threads with the command in the composer.
 - Type `/skill` or a skill-name alias into the thread composer.
 

@@ -8,6 +8,7 @@ import {
   launchDesktop,
   makeUserDataDir,
   makeWorkspace,
+  closeCustomizePage,
   openExtensionsPage,
   openSkillsPage,
   reloadDesktopRenderer,
@@ -86,11 +87,10 @@ test("every screen has window controls on Linux and none elsewhere", async () =>
 
     await openSkillsPage(window);
     await expectWindowControls(window);
-    await window.getByRole("button", { name: "Back to app" }).click();
 
     await openExtensionsPage(window);
     await expectWindowControls(window);
-    await window.getByRole("button", { name: "Back to app" }).click();
+    await closeCustomizePage(window);
     await expect(window.getByTestId("composer")).toBeVisible();
 
     // Startup failure and the crash fallback replace the whole app.

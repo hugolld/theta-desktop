@@ -43,6 +43,7 @@ import { getDesktopShortcutLabel } from "../../contracts/ipc";
 import { CommandPaletteSurface } from "../features/command-palette/command-palette-surface";
 import { deriveModelOnboardingState } from "../features/settings/model-onboarding";
 import type { SettingsSection } from "../features/settings/settings-view";
+import { CustomizeSurface } from "./customize-surface";
 import { SecondarySurfaces } from "./secondary-surfaces";
 import { NewThreadView } from "../features/threads/new-thread-view";
 import {
@@ -773,12 +774,6 @@ export default function App() {
     );
   }
 
-  const secondarySurfaceView =
-    snapshot.activeView === "settings" ||
-    snapshot.activeView === "skills" ||
-    snapshot.activeView === "extensions"
-      ? snapshot.activeView
-      : null;
   const filesWorkspace = snapshot.workspaces.find(
     (workspace) => workspace.id === workbench.view.files.workspaceId,
   );
@@ -949,26 +944,19 @@ export default function App() {
       />
     ) : null;
 
-  if (secondarySurfaceView) {
+  if (snapshot.activeView === "settings") {
     return (
       <>
         <SecondarySurfaces
           api={api}
           snapshot={snapshot}
           setSnapshot={setSnapshot}
-          activeView={secondarySurfaceView}
           rootWorkspaceOptions={rootWorkspaceOptions}
           settingsSection={settingsSection}
           onSelectSettingsSection={setSettingsSection}
           settingsWorkspaceId={settingsWorkspaceId}
           onSelectSettingsWorkspace={setSettingsWorkspaceId}
-          skillsWorkspaceId={skillsWorkspaceId}
-          onSelectSkillsWorkspace={setSkillsWorkspaceId}
-          extensionsWorkspaceId={extensionsWorkspaceId}
-          onSelectExtensionsWorkspace={setExtensionsWorkspaceId}
           onBack={() => setActiveView("threads")}
-          onSelectView={setActiveView}
-          onTrySkill={handleTrySkill}
         />
         {commandPalette}
       </>
@@ -1078,6 +1066,20 @@ export default function App() {
               updateSnapshot={updateSnapshot}
               onCreateWithPi={handleCreateScheduledTaskWithPi}
               onOpenEditor={setScheduledEditor}
+            />
+          ) : snapshot.activeView === "skills" || snapshot.activeView === "extensions" ? (
+            <CustomizeSurface
+              api={api}
+              snapshot={snapshot}
+              setSnapshot={setSnapshot}
+              tab={snapshot.activeView}
+              rootWorkspaceOptions={rootWorkspaceOptions}
+              skillsWorkspaceId={skillsWorkspaceId}
+              onSelectSkillsWorkspace={setSkillsWorkspaceId}
+              extensionsWorkspaceId={extensionsWorkspaceId}
+              onSelectExtensionsWorkspace={setExtensionsWorkspaceId}
+              onSelectTab={setActiveView}
+              onTrySkill={handleTrySkill}
             />
           ) : snapshot.activeView === "new-thread" ? (
             rootWorkspaceOptions.length > 0 ? (

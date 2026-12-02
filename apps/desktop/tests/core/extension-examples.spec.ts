@@ -6,6 +6,7 @@ import {
   launchDesktop,
   makeUserDataDir,
   makeWorkspace,
+  closeCustomizePage,
   openExtensionsPage,
   seedAgentDir,
   selectSession,
@@ -117,7 +118,7 @@ test("the actual Test Runs example streams real processes, retains closed-tab wo
     // Runtime refresh also works before a model has been configured.
     await openExtensionsPage(window);
     await window.getByRole("button", { name: "Refresh", exact: true }).click();
-    await window.getByRole("button", { name: "Back to app", exact: true }).click();
+    await closeCustomizePage(window);
     await expect(window.getByTestId("extension-view-frame")).not.toHaveAttribute(
       "src",
       oldFrameUrl!,

@@ -7,7 +7,7 @@ Users create local on-device schedules from the Scheduled sidebar, a thread menu
 - `scheduled-list`: open Scheduled, create a manual task, filter Active, persist after restart.
 - `scheduled-interview`: Create with pi prefills the interview draft and does not send.
 - `scheduled-fire`: a due task sends its instruction and labels **Sent by scheduled task**.
-- `scheduled-tool`: `create_scheduled_task` / `list_scheduled_tasks` / `update_scheduled_task` mutate the same records. Settings > Skills and extensions > Extensions > Theta tools has an "Enable Scheduled tasks" switch; off, the agent has no scheduled-task tools. No spec turns it off.
+- `scheduled-tool`: `create_scheduled_task` / `list_scheduled_tasks` / `update_scheduled_task` mutate the same records. Customize > Extensions > Theta tools has an "Enable Scheduled tasks" switch; off, the agent has no scheduled-task tools. No spec turns it off.
 - `scheduled-chip`: a thread bound to a task that is not completed shows `scheduled-task-chip` with an Open button; only its visibility is covered, in `scheduled-tasks.spec.ts`.
 
 ## How to get to it (user POV)

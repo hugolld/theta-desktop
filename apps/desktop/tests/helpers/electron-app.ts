@@ -2007,6 +2007,14 @@ export async function openExtensionsPage(window: Page): Promise<void> {
   await expect(window.getByTestId("extensions-surface")).toBeVisible();
 }
 
+/** Leaves the Customize page for the Threads view; the sidebar is already on screen. */
+export async function closeCustomizePage(window: Page): Promise<void> {
+  await window.getByRole("button", { name: "Threads", exact: true }).click();
+  await expect(window.getByTestId("sidebar-customize")).not.toHaveClass(
+    /sidebar__nav-item--active/,
+  );
+}
+
 export async function createNamedThread(
   window: Page,
   title: string,

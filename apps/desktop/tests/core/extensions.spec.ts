@@ -8,6 +8,7 @@ import {
   makeGitWorkspace,
   makeUserDataDir,
   makeWorkspace,
+  closeCustomizePage,
   openExtensionsPage,
   seedAgentDir,
   writeProjectExtension,
@@ -512,7 +513,7 @@ test("manages extensions and prefers runtime commands over colliding host action
     await expect(enabledSwitch).toBeChecked();
     await enabledSwitch.click();
     await expect(enabledSwitch).not.toBeChecked();
-    await window.getByRole("button", { name: "Back to app", exact: true }).click();
+    await closeCustomizePage(window);
     await expect(window.locator(".chat-header__title")).toHaveText("Inspect extension surface");
     await expect(window.getByTestId("extension-dock")).toHaveCount(0);
     const composer = window.getByTestId("composer");
@@ -525,7 +526,7 @@ test("manages extensions and prefers runtime commands over colliding host action
     await expect(enabledSwitch).not.toBeChecked();
     await enabledSwitch.click();
     await expect(enabledSwitch).toBeChecked();
-    await window.getByRole("button", { name: "Back to app", exact: true }).click();
+    await closeCustomizePage(window);
     await expect(window.locator(".chat-header__title")).toHaveText("Extension Surface");
     await expect(window.getByTestId("extension-dock-summary")).toHaveText("Demo ready");
     await expect(window.getByTestId("extension-dock-body")).toHaveCount(0);
@@ -665,8 +666,8 @@ test("switches Theta tools off app-wide and keeps them off after a restart", asy
   const openPiGuiTools = async (window: Page) => {
     const list = window.getByTestId("extensions-list");
     const openButton = window.getByTestId("sidebar-customize");
-    // A restart restores the last open view, so Settings may already show the list.
-    await expect(list.or(openButton)).toBeVisible();
+    // A restart restores the last open view, so Customize may already show the list.
+    await expect(openButton).toBeVisible();
     if (!(await list.isVisible())) {
       await openExtensionsPage(window);
     }

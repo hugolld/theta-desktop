@@ -75,7 +75,7 @@ Use this skill when the user wants a short demo workflow.
   }
 });
 
-test("skills and extensions live inside settings as one tabbed page", async () => {
+test("customize is one tabbed page in the main pane, apart from settings", async () => {
   test.setTimeout(60_000);
   const userDataDir = await makeUserDataDir();
   const workspacePath = await makeWorkspace("skills-in-settings-workspace");
@@ -94,8 +94,16 @@ test("skills and extensions live inside settings as one tabbed page", async () =
     const window = await harness.firstWindow();
     await window.keyboard.press(desktopShortcut(","));
     await expect(window.getByTestId("settings-surface")).toBeVisible();
-    await window.getByRole("button", { name: "Skills and extensions", exact: true }).click();
+    await expect(
+      window.getByRole("navigation", { name: "Settings sections" }).getByRole("button", {
+        name: /Customize|Skills and extensions/,
+      }),
+    ).toHaveCount(0);
+    await window.getByRole("button", { name: "Back to app", exact: true }).click();
 
+    await openSkillsPage(window);
+    const sidebarCustomize = window.getByTestId("sidebar-customize");
+    await expect(sidebarCustomize).toHaveClass(/sidebar__nav-item--active/);
     const surface = window.getByTestId("skills-surface");
     await expect(surface).toBeVisible();
     await expect(surface.getByRole("tab", { name: /Skills/ })).toHaveAttribute(
@@ -129,7 +137,9 @@ test("skills and extensions live inside settings as one tabbed page", async () =
     await expect(extensionsSurface.getByRole("tab", { name: /Extensions/ })).toBeFocused();
     await expect(extensionsSurface.getByLabel("Search extensions")).toHaveValue("");
 
-    await window.getByRole("button", { name: "General", exact: true }).click();
+    await expect(sidebarCustomize).toHaveClass(/sidebar__nav-item--active/);
+
+    await window.getByRole("button", { name: "Settings", exact: true }).click();
     await expect(window.getByTestId("settings-surface")).toBeVisible();
     await expect(window.locator(".view-header__title")).toHaveText("General");
   } finally {
