@@ -21,6 +21,20 @@ export function PlusIcon() {
   );
 }
 
+export function UserIcon() {
+  return (
+    <Icon>
+      <circle cx="10" cy="7.4" r="2.9" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="M4.6 16.2c.9-2.5 2.9-3.9 5.4-3.9s4.5 1.4 5.4 3.9"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeWidth="1.4"
+      />
+    </Icon>
+  );
+}
+
 export function TerminalIcon() {
   return (
     <Icon>

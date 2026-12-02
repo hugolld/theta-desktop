@@ -953,11 +953,45 @@
   padding-left: 0;
 }
 
-/* Settings cog pinned to the bottom edge; sizing comes from `.icon-button`. */
+/* Account placeholder on the left, Settings cog on the right; sizing of the cog comes from `.icon-button`. */
 .sidebar__footer {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   border-top: 1px solid var(--line);
+}
+
+.sidebar__account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted-strong);
+  font-size: 13px;
+  font-weight: var(--font-medium);
+}
+
+.sidebar__account-avatar {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--surface-overlay-muted);
+  color: var(--muted-soft);
+}
+
+.sidebar__account-avatar svg {
+  width: 16px;
+  height: 16px;
+}
+
+.sidebar__account-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @media (max-width: 1180px) {

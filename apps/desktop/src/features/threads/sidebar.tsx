@@ -50,6 +50,7 @@ import {
   SettingsIcon,
   SkillIcon,
   ClockIcon,
+  UserIcon,
   WorktreeIcon,
 } from "../../ui/icons";
 import {
@@ -723,6 +724,13 @@ export function Sidebar(props: SidebarProps) {
       </div>
 
       <div className="sidebar__footer">
+        {/* Account placeholder until sign-in exists; intentionally not interactive. */}
+        <div className="sidebar__account" data-testid="sidebar-account">
+          <span className="sidebar__account-avatar" aria-hidden="true">
+            <UserIcon />
+          </span>
+          <span className="sidebar__account-name">Account</span>
+        </div>
         <button
           aria-label="Settings"
           className="icon-button sidebar__settings"
