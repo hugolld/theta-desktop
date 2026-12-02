@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { launchDesktop, makeUserDataDir, makeWorkspace } from "../helpers/electron-app";
+import {
+  launchDesktop,
+  makeUserDataDir,
+  makeWorkspace,
+  openExtensionsPage,
+  openSkillsPage,
+} from "../helpers/electron-app";
 
 interface ControlLayout {
   readonly top: number;
@@ -38,8 +44,13 @@ test("Back to app lines up with New thread below the window buttons", async ({},
     const newThread = await layoutOf(window, ".sidebar__new", "New thread");
     await window.screenshot({ path: testInfo.outputPath("threads.png") });
 
+    const openView = {
+      Settings: () => window.getByRole("button", { name: "Settings", exact: true }).click(),
+      Skills: () => openSkillsPage(window),
+      Extensions: () => openExtensionsPage(window),
+    };
     for (const view of ["Settings", "Skills", "Extensions"] as const) {
-      await window.getByRole("button", { name: view, exact: true }).click();
+      await openView[view]();
       const back = window.getByRole("button", { name: "Back to app", exact: true });
       await expect(back).toBeVisible();
       await window.screenshot({ path: testInfo.outputPath(`${view.toLowerCase()}.png`) });

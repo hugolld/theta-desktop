@@ -13,7 +13,7 @@ Settings is one shell: a sidebar with Back to app, a Search box, and grouped pag
 ## How to get to it (user POV)
 
 - Click Settings in the sidebar; click Back to app to leave.
-- Cmd-K lists Settings and "Settings: <page>" entries; the sidebar Skills and Extensions buttons open Customize inside this shell.
+- Cmd-K lists Settings and "Settings: <page>" entries; the sidebar Customize button opens Customize inside this shell.
 - Use the app's Settings shortcut (Meta+, on macOS; Control+, elsewhere), covered separately by `composer-controls.spec.ts`.
 
 ## Driving it with Playwright

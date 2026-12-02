@@ -42,7 +42,6 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
   CustomizeSidebarIcon,
-  ExtensionIcon,
   FolderIcon,
   PinIcon,
   PlusIcon,
@@ -101,8 +100,8 @@ interface SidebarProps {
   ) => Promise<DesktopAppState>;
   readonly onNewThread: (workspaceId?: string) => void;
   readonly onSetActiveView: (view: AppView) => void;
-  readonly onOpenSkills: (workspaceId?: string) => void;
-  readonly onOpenExtensions: (workspaceId?: string) => void;
+  /** Opens the Customize page (Skills and Extensions tabs). */
+  readonly onOpenCustomize: (workspaceId?: string) => void;
   readonly onOpenSettings: (workspaceId?: string) => void;
   readonly onArchiveSession: (target: { workspaceId: string; sessionId: string }) => void;
   readonly onSelectSession: (target: { workspaceId: string; sessionId: string }) => void;
@@ -157,8 +156,7 @@ export function Sidebar(props: SidebarProps) {
     updateSnapshot,
     onNewThread,
     onSetActiveView,
-    onOpenSkills,
-    onOpenExtensions,
+    onOpenCustomize,
     onOpenSettings,
     onArchiveSession,
     onSelectSession,
@@ -490,22 +488,13 @@ export function Sidebar(props: SidebarProps) {
           <button
             className="sidebar__nav-item"
             type="button"
+            data-testid="sidebar-customize"
             onClick={() =>
-              onOpenSkills(selectedWorkspace?.rootWorkspaceId ?? selectedWorkspace?.id)
+              onOpenCustomize(selectedWorkspace?.rootWorkspaceId ?? selectedWorkspace?.id)
             }
           >
             <SkillIcon />
-            <span>Skills</span>
-          </button>
-          <button
-            className="sidebar__nav-item"
-            type="button"
-            onClick={() =>
-              onOpenExtensions(selectedWorkspace?.rootWorkspaceId ?? selectedWorkspace?.id)
-            }
-          >
-            <ExtensionIcon />
-            <span>Extensions</span>
+            <span>Customize</span>
           </button>
         </div>
       </div>

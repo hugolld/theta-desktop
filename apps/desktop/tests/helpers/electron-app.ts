@@ -1994,6 +1994,19 @@ export async function startThreadViaIpc(
   await expect(window.getByTestId("composer")).toBeVisible({ timeout: 15_000 });
 }
 
+/** Opens the Customize page from the sidebar; it lands on the Skills tab. */
+export async function openSkillsPage(window: Page): Promise<void> {
+  await window.getByTestId("sidebar-customize").click();
+  await expect(window.getByTestId("skills-surface")).toBeVisible();
+}
+
+/** Opens the Customize page from the sidebar, then switches to its Extensions tab. */
+export async function openExtensionsPage(window: Page): Promise<void> {
+  await window.getByTestId("sidebar-customize").click();
+  await window.getByRole("tab", { name: /Extensions/ }).click();
+  await expect(window.getByTestId("extensions-surface")).toBeVisible();
+}
+
 export async function createNamedThread(
   window: Page,
   title: string,

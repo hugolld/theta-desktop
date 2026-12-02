@@ -148,7 +148,7 @@ test("maintenance: skills, pin, thread list, worktree, queued follow-ups", async
       await checkpoint("navigation-pin");
     });
     await test.step("Browse a workspace skill and insert it with Try", async () => {
-      await page.getByRole("button", { name: "Skills", exact: true }).click();
+      await page.getByTestId("sidebar-customize").click();
       await expect(page.getByTestId("skills-surface")).toBeVisible();
       await expect(page.getByTestId("skills-list")).toContainText("Demo Skill");
       await page.getByRole("button", { name: /Demo Skill/i }).click();

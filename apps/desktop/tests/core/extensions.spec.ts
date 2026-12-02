@@ -8,6 +8,7 @@ import {
   makeGitWorkspace,
   makeUserDataDir,
   makeWorkspace,
+  openExtensionsPage,
   seedAgentDir,
   writeProjectExtension,
 } from "../helpers/electron-app";
@@ -210,7 +211,7 @@ test("labels local package extensions by package root instead of index entrypoin
 
   try {
     const window = await harness.firstWindow();
-    await window.getByRole("button", { name: "Extensions", exact: true }).click();
+    await openExtensionsPage(window);
     await expect(window.getByTestId("extensions-surface")).toBeVisible();
 
     const extensionCard = window.getByTestId("extensions-list").getByRole("button", {
@@ -498,7 +499,7 @@ test("manages extensions and prefers runtime commands over colliding host action
     await expect(dockBody).toContainText("demo-widget-below:");
     await expect(dockBody).toContainText("Below widget line");
 
-    await window.getByRole("button", { name: "Extensions", exact: true }).click();
+    await openExtensionsPage(window);
     await expect(window.getByTestId("extensions-surface")).toBeVisible();
     const extensionsList = window.getByTestId("extensions-list");
     const extensionCard = extensionsList.getByRole("button", { name: /demo-extension/i });
@@ -519,7 +520,7 @@ test("manages extensions and prefers runtime commands over colliding host action
     await expect(window.getByTestId("settings-surface")).toBeVisible();
     await window.getByRole("button", { name: "Back to app", exact: true }).click();
 
-    await window.getByRole("button", { name: "Extensions", exact: true }).click();
+    await openExtensionsPage(window);
     await extensionCard.click();
     await expect(enabledSwitch).not.toBeChecked();
     await enabledSwitch.click();
@@ -663,11 +664,11 @@ test("switches Theta tools off app-wide and keeps them off after a restart", asy
   };
   const openPiGuiTools = async (window: Page) => {
     const list = window.getByTestId("extensions-list");
-    const openButton = window.getByRole("button", { name: "Extensions", exact: true });
+    const openButton = window.getByTestId("sidebar-customize");
     // A restart restores the last open view, so Settings may already show the list.
     await expect(list.or(openButton)).toBeVisible();
     if (!(await list.isVisible())) {
-      await openButton.click();
+      await openExtensionsPage(window);
     }
     await expect(list.getByRole("heading", { name: /Theta tools/ })).toBeVisible();
     return list.getByRole("switch", { name: "Enable Thread orchestration" });
@@ -721,7 +722,7 @@ test("lists pi's add-ons as Built into pi and switches them in pi's extensions s
   });
   try {
     const window = await harness.firstWindow();
-    await window.getByRole("button", { name: "Extensions", exact: true }).click();
+    await openExtensionsPage(window);
     const list = window.getByTestId("extensions-list");
     const addons = list.locator("section", {
       has: window.getByRole("heading", { name: /Built into pi/ }),

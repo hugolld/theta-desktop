@@ -6,6 +6,7 @@ import {
   launchDesktop,
   makeUserDataDir,
   makeWorkspace,
+  openExtensionsPage,
   selectSession,
   waitForSessionByTitle,
   waitForWorkspaceByPath,
@@ -126,7 +127,7 @@ test("fails fast for unsupported handoff-like commands and learns terminal-only 
     await expect.poll(async () => composer.inputValue()).toBe("Safe draft");
     await expect(window.getByTestId("extension-notices")).toContainText("Safe command ran");
 
-    await window.getByRole("button", { name: "Extensions", exact: true }).click();
+    await openExtensionsPage(window);
     await expect(window.getByTestId("extensions-surface")).toBeVisible();
     await window
       .getByTestId("extensions-list")
