@@ -506,16 +506,6 @@ export function Sidebar(props: SidebarProps) {
             <ExtensionIcon />
             <span>Extensions</span>
           </button>
-          <button
-            className="sidebar__nav-item"
-            type="button"
-            onClick={() =>
-              onOpenSettings(selectedWorkspace?.rootWorkspaceId ?? selectedWorkspace?.id)
-            }
-          >
-            <SettingsIcon />
-            <span>Settings</span>
-          </button>
         </div>
       </div>
 
@@ -730,6 +720,20 @@ export function Sidebar(props: SidebarProps) {
             </ThreadListContext.Provider>
           </DndContext>
         )}
+      </div>
+
+      <div className="sidebar__footer">
+        <button
+          aria-label="Settings"
+          className="icon-button sidebar__settings"
+          title="Settings"
+          type="button"
+          onClick={() =>
+            onOpenSettings(selectedWorkspace?.rootWorkspaceId ?? selectedWorkspace?.id)
+          }
+        >
+          <SettingsIcon />
+        </button>
       </div>
     </aside>
   );
