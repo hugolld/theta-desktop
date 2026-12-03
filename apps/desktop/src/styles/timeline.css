@@ -68,6 +68,8 @@
   /* Same inset on both sides as the composer, so the reading column shares
    * the composer's center. A classic scrollbar sits inside the right inset. */
   padding-inline: var(--thread-gutter);
+  /* Clears the composer's glass overlap so the last row can scroll above it. */
+  padding-bottom: calc(var(--space-4) * 2);
   scrollbar-gutter: stable;
 }
 

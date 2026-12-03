@@ -822,12 +822,42 @@
   background: var(--main);
 }
 
+/* The thread composer sits over the last slice of the transcript. Its edge fades
+ * and blurs, the same way the sidebar footer does, and the box itself is a light
+ * glass tint so the rows read through it. */
+.main > .composer {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(var(--space-4) * -2);
+  background: transparent;
+}
+
+.main > .composer::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--space-4) * -1);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--main) 40%, transparent) var(--space-4),
+    color-mix(in srgb, var(--main) 55%, transparent)
+  );
+  backdrop-filter: blur(8px) saturate(140%);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--space-4));
+  pointer-events: none;
+}
+
 .composer__surface {
   position: relative;
   border-radius: var(--radius-composer);
   padding: 12px;
   border: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--surface-glass);
+  backdrop-filter: var(--glass-blur) var(--glass-saturation);
   width: 100%;
   box-shadow: var(--shadow-sm);
   overflow: visible;
