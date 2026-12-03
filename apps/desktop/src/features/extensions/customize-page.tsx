@@ -178,7 +178,7 @@ export function CustomizePage({
         >
           {!workspace ? (
             <div className="settings-group resource-empty">
-              <div className="resource-empty__title">Open a folder first</div>
+              <div className="resource-empty__title">Open a project first</div>
               <p className="resource-empty__body">
                 Skills and extensions are discovered per workspace, plus your user folders.
               </p>

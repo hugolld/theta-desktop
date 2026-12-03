@@ -64,9 +64,7 @@ test("creates and selects a worktree-backed workspace from the desktop UI", asyn
     const window = await harness.firstWindow();
     const rootWorkspace = await waitForWorkspaceByPath(window, workspacePath);
 
-    await window
-      .getByRole("button", { name: `Workspace actions for ${rootWorkspace.name}` })
-      .click();
+    await window.getByRole("button", { name: `Project actions for ${rootWorkspace.name}` }).click();
     await window.getByRole("button", { name: "Create permanent worktree" }).click();
 
     await expect
@@ -95,7 +93,9 @@ test("creates and selects a worktree-backed workspace from the desktop UI", asyn
     }
 
     await expect(window.locator(".topbar__session")).toContainText(worktreeWorkspace.name);
-    await expect(window.locator(".empty-panel")).toContainText("Create a thread for this folder");
+    await expect(window.locator(".empty-panel")).toContainText(
+      "Create a conversation for this project",
+    );
     await expect(window.locator(".empty-panel")).not.toContainText("/Users/");
 
     await window
@@ -137,7 +137,7 @@ test("scopes worktree creation and startup collection to the active profile", as
       expect(legacyWorkspace.kind).toBe("worktree");
 
       await window
-        .getByRole("button", { name: `Workspace actions for ${rootWorkspace.name}` })
+        .getByRole("button", { name: `Project actions for ${rootWorkspace.name}` })
         .click();
       await window.getByRole("button", { name: "Create permanent worktree" }).click();
 
@@ -249,9 +249,7 @@ test("shows a worktree icon in the sidebar without a local text badge", async ()
     await expect(localRow.locator(".session-row__workspace-icon")).toHaveCount(0);
     await chooseThreadGrouping(window, "workspace");
 
-    await window
-      .getByRole("button", { name: `Workspace actions for ${rootWorkspace.name}` })
-      .click();
+    await window.getByRole("button", { name: `Project actions for ${rootWorkspace.name}` }).click();
     await window.getByRole("button", { name: "Create permanent worktree" }).click();
 
     await expect
@@ -294,9 +292,7 @@ test("keeps orphaned worktree workspaces visible after removing the root workspa
     const window = await harness.firstWindow();
     const rootWorkspace = await waitForWorkspaceByPath(window, workspacePath);
 
-    await window
-      .getByRole("button", { name: `Workspace actions for ${rootWorkspace.name}` })
-      .click();
+    await window.getByRole("button", { name: `Project actions for ${rootWorkspace.name}` }).click();
     await window.getByRole("button", { name: "Create permanent worktree" }).click();
 
     await expect
@@ -315,9 +311,7 @@ test("keeps orphaned worktree workspaces visible after removing the root workspa
     );
     assertExists(createdWorkspace, "Expected created worktree workspace");
 
-    await window
-      .getByRole("button", { name: `Workspace actions for ${rootWorkspace.name}` })
-      .click();
+    await window.getByRole("button", { name: `Project actions for ${rootWorkspace.name}` }).click();
     const acceptRemoval = window.waitForEvent("dialog").then((dialog) => dialog.accept());
     await Promise.all([window.getByRole("button", { name: "Remove" }).click(), acceptRemoval]);
 
@@ -360,7 +354,7 @@ test("a git worktree the user opens is its own folder and nests the worktrees ma
     }
 
     // The user's own checkout offers to make a worktree, never to delete itself.
-    await window.getByRole("button", { name: `Workspace actions for ${checkout.name}` }).click();
+    await window.getByRole("button", { name: `Project actions for ${checkout.name}` }).click();
     await expect(window.getByRole("button", { name: "Remove worktree" })).toHaveCount(0);
     await window.getByRole("button", { name: "Create permanent worktree" }).click();
 

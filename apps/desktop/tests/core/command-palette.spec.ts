@@ -65,7 +65,7 @@ test("Cmd/Ctrl+K finds chats and actions, Cmd/Ctrl+P opens files", async () => {
     await openPalette(window, "K");
     await window.keyboard.press("Tab");
     await window.keyboard.press("Tab");
-    await expect(palette(window).getByRole("tab", { name: "Workspaces" })).toHaveAttribute(
+    await expect(palette(window).getByRole("tab", { name: "Projects" })).toHaveAttribute(
       "aria-selected",
       "true",
     );

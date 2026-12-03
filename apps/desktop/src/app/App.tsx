@@ -1139,9 +1139,9 @@ export default function App() {
             ) : (
               <section className="canvas canvas--empty">
                 <div className="empty-panel">
-                  <div className="session-header__eyebrow">Workspace</div>
-                  <h1>Open a folder to start</h1>
-                  <p>Add a project folder before creating a new chat.</p>
+                  <div className="session-header__eyebrow">Project</div>
+                  <h1>Open a project to start</h1>
+                  <p>Add a project before creating a new chat.</p>
                 </div>
               </section>
             )
@@ -1307,9 +1307,11 @@ export default function App() {
           ) : selectedWorkspace ? (
             <section className="canvas canvas--empty">
               <div className="empty-panel">
-                <div className="session-header__eyebrow">Workspace</div>
+                <div className="session-header__eyebrow">Project</div>
                 <h1>{selectedWorkspace.name}</h1>
-                <p>Create a thread for this folder, then jump between sessions from the sidebar.</p>
+                <p>
+                  Create a conversation for this project, then jump between them from the sidebar.
+                </p>
                 <div className="empty-panel__actions">
                   <button
                     className="button button--primary"
@@ -1328,10 +1330,10 @@ export default function App() {
           ) : (
             <section className="canvas canvas--empty">
               <div className="empty-panel">
-                <div className="session-header__eyebrow">Workspace</div>
-                <h1>Open a folder to start</h1>
+                <div className="session-header__eyebrow">Project</div>
+                <h1>Open a project to start</h1>
                 <p>
-                  Add project folders, group sessions under them, and jump between threads from the
+                  Add projects, group conversations under them, and jump between them from the
                   sidebar.
                 </p>
               </div>

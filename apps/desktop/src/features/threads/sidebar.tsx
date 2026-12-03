@@ -501,7 +501,7 @@ export function Sidebar(props: SidebarProps) {
 
       <div className="sidebar__section">
         <div className="section__head">
-          <span>Conversations</span>
+          <span>Projects</span>
           <div className="section__tools">
             <ThreadGroupingControl
               grouping={threadGrouping}
@@ -514,7 +514,7 @@ export function Sidebar(props: SidebarProps) {
               }}
             />
             <button
-              aria-label="Open folder"
+              aria-label="Open project"
               className="icon-button"
               type="button"
               onClick={() => {
@@ -532,8 +532,8 @@ export function Sidebar(props: SidebarProps) {
 
         {visibleWorkspaces.length === 0 ? (
           <div className="empty-state" data-testid="empty-state">
-            <h2>No folders yet</h2>
-            <p>Open a project folder to start building a workspace and session list.</p>
+            <h2>No projects yet</h2>
+            <p>Open a project to start a conversation list.</p>
             <button
               className="button button--primary"
               type="button"
@@ -545,7 +545,7 @@ export function Sidebar(props: SidebarProps) {
                 );
               }}
             >
-              Open first folder
+              Open first project
             </button>
           </div>
         ) : (
@@ -882,7 +882,7 @@ function WorkspaceFolderContent(
             ref={wsMenu.workspaceMenuId === workspace.id ? wsMenu.workspaceMenuWrapRef : undefined}
           >
             <button
-              aria-label={`Workspace actions for ${workspace.name}`}
+              aria-label={`Project actions for ${workspace.name}`}
               aria-haspopup="menu"
               className="icon-button workspace-row__menu-button"
               aria-expanded={wsMenu.workspaceMenuId === workspace.id}
@@ -908,7 +908,7 @@ function WorkspaceFolderContent(
                     })
                   }
                 >
-                  Open folder
+                  Open project
                 </button>
                 {linkedWorktree ? (
                   <button
@@ -1339,7 +1339,7 @@ function ThreadGroupingControl({
                   {(
                     [
                       ["time", "Time"],
-                      ["workspace", "Workspace"],
+                      ["workspace", "Projects"],
                     ] as const
                   ).map(([value, label]) => (
                     <button

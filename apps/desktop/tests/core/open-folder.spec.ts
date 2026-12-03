@@ -24,7 +24,7 @@ test("adds a workspace from the empty state button using a stubbed folder select
     await expect(window.getByTestId("empty-state")).toBeVisible();
 
     await stubNextOpenDialog(harness, [workspacePath]);
-    await window.getByRole("button", { name: "Open first folder" }).click();
+    await window.getByRole("button", { name: "Open first project" }).click();
 
     await expect
       .poll(
@@ -46,7 +46,7 @@ test("adds a workspace from the empty state button using a stubbed folder select
   }
 });
 
-test("exposes File > Open Folder… with Command+O and reuses the same open-folder action", async () => {
+test("exposes File > Open Project… with Command+O and reuses the same open-folder action", async () => {
   test.skip(process.platform !== "darwin", "The application menu is only installed on macOS.");
   test.setTimeout(60_000);
   const userDataDir = await makeUserDataDir();
@@ -61,7 +61,7 @@ test("exposes File > Open Folder… with Command+O and reuses the same open-fold
 
     expect(menuItem).toEqual({
       id: OPEN_FOLDER_MENU_ITEM_ID,
-      label: "Open Folder…",
+      label: "Open Project…",
       accelerator: "Command+O",
       parentLabel: "File",
     });

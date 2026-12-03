@@ -85,7 +85,7 @@ export function buildPaletteActions(context: PaletteActionContext): readonly Pal
   }
   actions.push({
     id: "open-folder",
-    title: "Open folder…",
+    title: "Open project…",
     icon: <FolderIcon />,
     run: context.openFolder,
   });

@@ -2070,7 +2070,7 @@ export async function chooseThreadGrouping(
   window: Page,
   grouping: "time" | "workspace",
 ): Promise<void> {
-  const label = grouping === "time" ? "Time" : "Workspace";
+  const label = grouping === "time" ? "Time" : "Projects";
   await window.getByRole("button", { name: "Customize Sidebar" }).click();
   await window.getByRole("menuitem", { name: "Grouping" }).click();
   await window.getByRole("menuitemradio", { name: label, exact: true }).click();
@@ -2081,7 +2081,7 @@ export async function expectThreadGrouping(
   window: Page,
   grouping: "time" | "workspace",
 ): Promise<void> {
-  const label = grouping === "time" ? "Time" : "Workspace";
+  const label = grouping === "time" ? "Time" : "Projects";
   await window.getByRole("button", { name: "Customize Sidebar" }).click();
   await window.getByRole("menuitem", { name: "Grouping" }).click();
   await expect(window.getByRole("menuitemradio", { name: label, exact: true })).toHaveAttribute(

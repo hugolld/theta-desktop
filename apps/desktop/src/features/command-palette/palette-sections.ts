@@ -9,7 +9,7 @@ export type CommandFilter = "all" | "chats" | "workspaces" | "actions";
 export const COMMAND_FILTERS: readonly PaletteFilter<CommandFilter>[] = [
   { id: "all", label: "All" },
   { id: "chats", label: "Chats" },
-  { id: "workspaces", label: "Workspaces" },
+  { id: "workspaces", label: "Projects" },
   { id: "actions", label: "Actions" },
 ];
 
@@ -55,7 +55,7 @@ export function buildCommandSections(input: {
       case "chats":
         return [{ id: "chats", label: "Chats", items: chats.slice(0, SINGLE_FILTER_LIMIT) }];
       case "workspaces":
-        return [{ id: "workspaces", label: "Workspaces", items: workspaces }];
+        return [{ id: "workspaces", label: "Projects", items: workspaces }];
       case "actions":
         return [{ id: "actions", label: "Actions", items: actions }];
       case "all":
@@ -69,7 +69,7 @@ export function buildCommandSections(input: {
   const single = filter !== "all";
   const kinds = [
     { id: "chats", label: "Chats", candidates: chats },
-    { id: "workspaces", label: "Workspaces", candidates: workspaces },
+    { id: "workspaces", label: "Projects", candidates: workspaces },
     { id: "actions", label: "Actions", candidates: actions },
   ] as const;
   return kinds

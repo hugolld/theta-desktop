@@ -212,7 +212,7 @@ export function CommandPaletteSurface({
     emptyText = modelScope?.options.length ? "No matching models." : "No models available.";
   } else {
     label = "Command palette";
-    placeholder = "Search chats, workspaces and actions";
+    placeholder = "Search chats, projects and actions";
     sections = buildCommandSections({
       query,
       filter,

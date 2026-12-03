@@ -192,9 +192,9 @@ test("maintenance: skills, pin, thread list, worktree, queued follow-ups", async
       // Time grouping hides a folder row once that folder has threads.
       await page.getByRole("button", { name: "Customize Sidebar" }).click();
       await page.getByRole("menuitem", { name: "Grouping" }).click();
-      await page.getByRole("menuitemradio", { name: "Workspace", exact: true }).click();
+      await page.getByRole("menuitemradio", { name: "Projects", exact: true }).click();
       const workspaceActions = page.getByRole("button", {
-        name: `Workspace actions for ${rootName}`,
+        name: `Project actions for ${rootName}`,
       });
       await expect(workspaceActions).toBeVisible();
       await workspaceActions.click();

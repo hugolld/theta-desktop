@@ -29,10 +29,10 @@ test("supports workspace rename and remove from the sidebar menu", async () => {
     assertExists(workspace, "Expected first workspace");
 
     await window
-      .getByRole("button", { name: `Workspace actions for ${basename(workspaceA)}` })
+      .getByRole("button", { name: `Project actions for ${basename(workspaceA)}` })
       .click();
     const workspaceMenu = window.locator(".workspace-menu").last();
-    await expect(workspaceMenu.getByRole("button", { name: "Open folder" })).toBeVisible();
+    await expect(workspaceMenu.getByRole("button", { name: "Open project" })).toBeVisible();
     await expect(workspaceMenu.getByRole("button", { name: "Edit name" })).toBeVisible();
     await expect(workspaceMenu.getByRole("button", { name: "Remove" })).toBeVisible();
 
@@ -49,7 +49,7 @@ test("supports workspace rename and remove from the sidebar menu", async () => {
       .toBe("Renamed workspace");
 
     const acceptRemoval = window.waitForEvent("dialog").then((dialog) => dialog.accept());
-    await window.getByRole("button", { name: "Workspace actions for Renamed workspace" }).click();
+    await window.getByRole("button", { name: "Project actions for Renamed workspace" }).click();
     await Promise.all([window.getByRole("button", { name: "Remove" }).click(), acceptRemoval]);
 
     await expect

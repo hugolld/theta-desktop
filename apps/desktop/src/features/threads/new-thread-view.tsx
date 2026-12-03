@@ -146,7 +146,7 @@ export function NewThreadView({
       <section className="canvas canvas--empty">
         <div className="empty-panel">
           <div className="session-header__eyebrow">New chat</div>
-          <h1>Open a folder to begin</h1>
+          <h1>Open a project to begin</h1>
           <p>
             Select a repository from the sidebar first, then start a local or worktree-backed
             thread.
@@ -166,7 +166,7 @@ export function NewThreadView({
           <div className="new-thread__eyebrow">New chat</div>
           <h1 className="new-thread__title">Let&apos;s build</h1>
           <label className="new-thread__workspace-picker">
-            <span className="sr-only">Workspace</span>
+            <span className="sr-only">Project</span>
             <select
               className="new-thread__workspace"
               value={workspace.id}
