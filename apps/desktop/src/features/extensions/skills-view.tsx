@@ -95,7 +95,7 @@ export function SkillsTab({
               description={
                 selected.disableModelInvocation
                   ? "Only runs when you type its slash command."
-                  : "pi can also choose this skill on its own when it fits the task."
+                  : "Theta can also choose this skill on its own when it fits the task."
               }
             >
               <span className="settings-row__value">

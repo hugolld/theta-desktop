@@ -1032,13 +1032,13 @@ app
         {
           name: "pi-gui-thread-orchestration",
           displayName: "Thread orchestration",
-          description: "Lets pi start, read and message other Theta threads",
+          description: "Lets Theta start, read and message other Theta threads",
           factory: createOrchestrationRuntimeExtension(orchestrationRuntimeBridge),
         },
         {
           name: "pi-gui-scheduled-tasks",
           displayName: "Scheduled tasks",
-          description: "Lets pi create and update local Theta scheduled tasks",
+          description: "Lets Theta create and update local scheduled tasks",
           factory: createScheduledTaskRuntimeExtension(scheduledTaskRuntimeBridge, (ctx) => {
             try {
               return sessionRefFromExtensionContext(ctx).workspaceId;

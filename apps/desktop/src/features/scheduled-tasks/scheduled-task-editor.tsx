@@ -247,7 +247,7 @@ export function ScheduledTaskEditor({
             data-testid="scheduled-task-instruction"
             value={instruction}
             onChange={(event) => setInstruction(event.target.value)}
-            placeholder="What should pi do when this runs?"
+            placeholder="What should Theta do when this runs?"
             rows={5}
           />
         </label>

@@ -53,7 +53,7 @@ export function ScheduledTasksView({
         <div>
           <h1 className="view-header__title">Automations</h1>
           <p className="view-header__body">
-            Ask pi to schedule tasks, set reminders, or monitor for updates.
+            Ask Theta to schedule tasks, set reminders, or monitor for updates.
           </p>
         </div>
         <div className="view-header__actions">
@@ -79,7 +79,7 @@ export function ScheduledTasksView({
                     onCreateWithPi();
                   }}
                 >
-                  Create with pi
+                  Create with Theta
                 </button>
                 <button
                   className="workspace-menu__item"
@@ -132,7 +132,7 @@ export function ScheduledTasksView({
           <p>
             {filter === "active"
               ? "Scheduled tasks run on this device while Theta is open. They do not run in the cloud or after you quit."
-              : "Create a task manually or ask pi to set one up."}
+              : "Create a task manually or ask Theta to set one up."}
           </p>
         </div>
       ) : (

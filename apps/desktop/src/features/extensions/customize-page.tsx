@@ -104,7 +104,7 @@ export function CustomizePage({
           <div>
             <h1 className="view-header__title">Customizations</h1>
             <p className="view-header__body">
-              Reusable workflows and runtime add-ons pi loads for{" "}
+              Reusable workflows and runtime add-ons Theta loads for{" "}
               {workspace?.name ?? "this workspace"}.
             </p>
           </div>

@@ -5,7 +5,7 @@ Users create local on-device schedules from the Automations sidebar, a thread me
 ## Sub-features
 
 - `scheduled-list`: open Automations, create a manual task, filter Active, persist after restart.
-- `scheduled-interview`: Create with pi prefills the interview draft and does not send.
+- `scheduled-interview`: Create with Theta prefills the interview draft and does not send.
 - `scheduled-fire`: a due task sends its instruction and labels **Sent by scheduled task**.
 - `scheduled-tool`: `create_scheduled_task` / `list_scheduled_tasks` / `update_scheduled_task` mutate the same records. Customizations > Extensions > Theta tools has an "Enable Scheduled tasks" switch; off, the agent has no scheduled-task tools. No spec turns it off.
 - `scheduled-chip`: a thread bound to a task that is not completed shows `scheduled-task-chip` with an Open button; only its visibility is covered, in `scheduled-tasks.spec.ts`.
@@ -13,7 +13,7 @@ Users create local on-device schedules from the Automations sidebar, a thread me
 ## How to get to it (user POV)
 
 - Click Automations in the sidebar.
-- Click Create, then Set up manually or Create with pi.
+- Click Create, then Set up manually or Create with Theta.
 - From a thread, open the thread-actions menu (header Thread actions button, right-click the row, or Cmd-K) and choose Add scheduled task… / Edit scheduled task….
 - Cmd-K also lists a Scheduled tasks entry.
 
@@ -23,7 +23,7 @@ Preconditions: isolated profile and fixture folder. Core coverage is credential-
 
 - **Run:** `THETA_APP_TEST_LANE=core THETA_APP_REAL_AUTH=0 pnpm --filter @theta-desktop/desktop run test:e2e:runner -- apps/desktop/tests/core/scheduled-tasks.spec.ts apps/desktop/tests/core/scheduled-task-runtime-tools.spec.ts`. The core spec calls `list_scheduled_tasks` during a fired run; the unit spec covers list and Pause mid-run. Delete mid-run is not covered. No `prove.sh` lane drives scheduled tasks.
 - **List/create:** click Automations, Set up manually, fill title and instruction, Create. Active should show the row and next-run copy. Pause, then restart the same profile.
-- **Interview:** Create with pi. Composer must contain the interview prompt and the transcript must have no assistant row.
+- **Interview:** Create with Theta. Composer must contain the interview prompt and the transcript must have no assistant row.
 - **Fire:** bind a due once/interval task to the selected thread, call the test-mode fire hook, require `sent-by-scheduled-task`.
 - **Tool:** `runScheduledTaskRuntimeTool` with `create_scheduled_task`, then `list_scheduled_tasks`. The snapshot must contain the new task id. No Electron spec calls `update_scheduled_task`; unit `apps/desktop/tests/unit/app-store-scheduled-tasks.spec.ts` covers it (schedule merges) and claim-before-delivery, via (from the repo root) `pnpm exec playwright test -c apps/desktop/playwright.config.ts apps/desktop/tests/unit/app-store-scheduled-tasks.spec.ts`. The test hook bypasses the Theta tools switch.
 
