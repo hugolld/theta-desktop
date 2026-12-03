@@ -11,6 +11,7 @@
 }
 
 .main {
+  --transcript-measure: 768px;
   background: var(--main);
   display: grid;
   grid-template-rows: auto 1fr auto;
@@ -81,6 +82,12 @@
   position: relative;
   display: grid;
   gap: 12px;
+}
+
+/* The thread composer shares the transcript's reading measure. The new-chat
+ * composer keeps its own width. */
+.composer:not(.new-thread__composer) .conversation--composer {
+  width: min(var(--transcript-measure), 100%);
 }
 
 .composer__menus {
