@@ -42,6 +42,7 @@ These rules apply for the full session.
   `~/.pi/agent`, `PI_CODING_AGENT_DIR`), `pi-sdk-driver`, the `@theta-desktop/*` package scope,
   and the `refs/pi-gui/snapshots/` refs in user repositories. See
   [NOTICE.md](./NOTICE.md).
+- User-facing UI copy says "Theta" where it means the assistant (for example "Ask Theta to…"). Keep `pi` in paths, CLI commands, package names, and identifiers.
 - `scripts/check-names.mjs` fails `pnpm check` when an upstream merge brings an old brand
   name back: any `pi-gui`, `piApp`, `PiDesktop`, `PI_APP_`, or `PI_GUI_` outside the keep
   names, or `app.setName("pi")` and `<title>pi</title>` anywhere. The exemptions are
