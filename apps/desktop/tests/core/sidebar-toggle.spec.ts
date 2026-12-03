@@ -111,7 +111,7 @@ async function expectSecondaryTakeover(window: Page, testId: string): Promise<vo
   await expect(window.getByTestId("sidebar-toggle")).toHaveCount(0);
 }
 
-/** Customize is a main-pane page: the primary sidebar and its toggle stay in the shell. */
+/** Customizations is a main-pane page: the primary sidebar and its toggle stay in the shell. */
 async function expectCustomizeInShell(window: Page, testId: string): Promise<void> {
   await expect(window.getByTestId(testId)).toBeVisible();
   await expect(window.locator(".secondary-surface__sidebar")).toHaveCount(0);
@@ -194,7 +194,7 @@ test("toggles and persists the primary sidebar from the button and keyboard shor
     await openExtensionsPage(window);
     await expectCustomizeInShell(window, "extensions-surface");
     await writeTakeoverProof(window, "extensions-light.png");
-    await window.getByRole("button", { name: "Threads", exact: true }).click();
+    await window.getByRole("button", { name: "Conversations", exact: true }).click();
     await expect(window.getByTestId("extensions-surface")).toHaveCount(0);
 
     await window.keyboard.press(desktopShortcut(","));
@@ -210,7 +210,7 @@ test("toggles and persists the primary sidebar from the button and keyboard shor
     await openExtensionsPage(window);
     await expectCustomizeInShell(window, "extensions-surface");
     await writeTakeoverProof(window, "extensions-dark.png");
-    await window.getByRole("button", { name: "Threads", exact: true }).click();
+    await window.getByRole("button", { name: "Conversations", exact: true }).click();
 
     await restoreSidebarIfNeeded(window);
     await window.getByTestId("sidebar-toggle").click();

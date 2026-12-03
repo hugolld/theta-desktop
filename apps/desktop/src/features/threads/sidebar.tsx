@@ -100,7 +100,7 @@ interface SidebarProps {
   ) => Promise<DesktopAppState>;
   readonly onNewThread: (workspaceId?: string) => void;
   readonly onSetActiveView: (view: AppView) => void;
-  /** Opens the Customize page (Skills and Extensions tabs). */
+  /** Opens the Customizations page (Skills and Extensions tabs). */
   readonly onOpenCustomize: (workspaceId?: string) => void;
   readonly onOpenSettings: (workspaceId?: string) => void;
   readonly onArchiveSession: (target: { workspaceId: string; sessionId: string }) => void;
@@ -474,7 +474,7 @@ export function Sidebar(props: SidebarProps) {
             onClick={() => onSetActiveView("threads")}
           >
             <FolderIcon />
-            <span>Threads</span>
+            <span>Conversations</span>
           </button>
           <button
             className={`sidebar__nav-item ${activeView === "scheduled" ? "sidebar__nav-item--active" : ""}`}
@@ -483,7 +483,7 @@ export function Sidebar(props: SidebarProps) {
             onClick={() => onSetActiveView("scheduled")}
           >
             <ClockIcon />
-            <span>Scheduled</span>
+            <span>Automations</span>
           </button>
           <button
             className={`sidebar__nav-item ${activeView === "skills" || activeView === "extensions" ? "sidebar__nav-item--active" : ""}`}
@@ -494,14 +494,14 @@ export function Sidebar(props: SidebarProps) {
             }
           >
             <SkillIcon />
-            <span>Customize</span>
+            <span>Customizations</span>
           </button>
         </div>
       </div>
 
       <div className="sidebar__section">
         <div className="section__head">
-          <span>Threads</span>
+          <span>Conversations</span>
           <div className="section__tools">
             <ThreadGroupingControl
               grouping={threadGrouping}

@@ -1994,22 +1994,22 @@ export async function startThreadViaIpc(
   await expect(window.getByTestId("composer")).toBeVisible({ timeout: 15_000 });
 }
 
-/** Opens the Customize page from the sidebar; it lands on the Skills tab. */
+/** Opens the Customizations page from the sidebar; it lands on the Skills tab. */
 export async function openSkillsPage(window: Page): Promise<void> {
   await window.getByTestId("sidebar-customize").click();
   await expect(window.getByTestId("skills-surface")).toBeVisible();
 }
 
-/** Opens the Customize page from the sidebar, then switches to its Extensions tab. */
+/** Opens the Customizations page from the sidebar, then switches to its Extensions tab. */
 export async function openExtensionsPage(window: Page): Promise<void> {
   await window.getByTestId("sidebar-customize").click();
   await window.getByRole("tab", { name: /Extensions/ }).click();
   await expect(window.getByTestId("extensions-surface")).toBeVisible();
 }
 
-/** Leaves the Customize page for the Threads view; the sidebar is already on screen. */
+/** Leaves the Customizations page for the Conversations view; the sidebar is already on screen. */
 export async function closeCustomizePage(window: Page): Promise<void> {
-  await window.getByRole("button", { name: "Threads", exact: true }).click();
+  await window.getByRole("button", { name: "Conversations", exact: true }).click();
   await expect(window.getByTestId("sidebar-customize")).not.toHaveClass(
     /sidebar__nav-item--active/,
   );

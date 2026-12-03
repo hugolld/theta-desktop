@@ -682,7 +682,7 @@ export default function App() {
     });
   };
 
-  /** Opens a Customize tab on the given workspace, else the one that tab last showed. */
+  /** Opens a Customizations tab on the given workspace, else the one that tab last showed. */
   const openCustomize = (view: "skills" | "extensions", workspaceId?: string) => {
     const [current, select] =
       view === "skills"

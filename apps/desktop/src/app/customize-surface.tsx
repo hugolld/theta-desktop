@@ -21,7 +21,7 @@ interface CustomizeSurfaceProps {
 }
 
 /**
- * The Customize page in the main pane, beside the primary sidebar. It owns the
+ * The Customizations page in the main pane, beside the primary sidebar. It owns the
  * Skills and Extensions handlers so the Settings shell does not need them.
  */
 export function CustomizeSurface({
