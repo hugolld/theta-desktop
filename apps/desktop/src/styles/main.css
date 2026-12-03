@@ -171,6 +171,24 @@
   border-left: 1px solid var(--border);
 }
 
+/*
+ * Expanded: the panel takes the whole main area. The thread stays mounted (drafts and scroll
+ * survive) but is hidden, so focus cannot land in it. Narrow windows already overlay the panel.
+ */
+@media (min-width: 981px) {
+  .main--panel-expanded.main--with-side-panel {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+
+  .main--panel-expanded > :not(.side-panel) {
+    visibility: hidden;
+  }
+
+  .main--panel-expanded > .side-panel {
+    border-left: 0;
+  }
+}
+
 .file-workbench__mode {
   height: 30px;
   border: 1px solid var(--border);
@@ -3300,6 +3318,10 @@
     width: min(var(--workbench-width, 440px), 100%);
     border-left: 1px solid var(--border);
     box-shadow: var(--shadow-lg);
+  }
+
+  .main--panel-expanded > .side-panel {
+    width: 100%;
   }
 
   .topbar,

@@ -36,6 +36,7 @@ import { useExtensionToolLabels } from "../features/extensions/extension-tool-la
 import { useSidePanelTabHintsVisible } from "../features/workbench/side-panel-tab-hints";
 import { Workbench } from "../features/workbench/workbench";
 import { renderBuiltinToolPanel } from "../features/workbench/builtin-tools";
+import { useSidePanelExpansion } from "../features/workbench/use-side-panel-expansion";
 import { useWorkbenchWidth } from "../features/workbench/use-workbench-width";
 import type { WorkspaceFileLine } from "../features/conversation/workspace-file-line";
 import { buildModelOptions } from "../features/conversation/composer-commands";
@@ -253,6 +254,7 @@ export default function App() {
     workbench.view.selection.kind === "tool" ? workbench.view.selection.toolId : null;
   const sidePanelAvailable = snapshot?.activeView === "threads" && Boolean(workbenchTarget);
   const sidePanelVisible = sidePanelAvailable && workbench.view.visibility === "visible";
+  const panelExpansion = useSidePanelExpansion(sidePanelVisible, selectedSessionKey);
   const selectedTranscriptForSession =
     selectedTranscript &&
     selectedWorkspace &&
@@ -392,6 +394,7 @@ export default function App() {
   });
   const threadShortcutOrderRef = useRef<readonly ThreadListEntry[] | null>(null);
   const focusComposer = () => {
+    panelExpansion.collapse();
     window.requestAnimationFrame(() => {
       if (restoreTopmostDialogFocus()) {
         return;
@@ -679,27 +682,21 @@ export default function App() {
     });
   };
 
-  const openSkills = (workspaceId?: string) => {
-    const nextWorkspaceId =
+  /** Opens a Customize tab on the given workspace, else the one that tab last showed. */
+  const openCustomize = (view: "skills" | "extensions", workspaceId?: string) => {
+    const [current, select] =
+      view === "skills"
+        ? [skillsWorkspaceId, setSkillsWorkspaceId]
+        : [extensionsWorkspaceId, setExtensionsWorkspaceId];
+    const next =
       workspaceId && rootWorkspaceOptions.some((workspace) => workspace.id === workspaceId)
         ? workspaceId
-        : skillsWorkspaceId || rootWorkspaceOptions[0]?.id || "";
-    if (nextWorkspaceId) {
-      setSkillsWorkspaceId(nextWorkspaceId);
-    }
-    setActiveView("skills");
+        : current || rootWorkspaceOptions[0]?.id || "";
+    if (next) select(next);
+    setActiveView(view);
   };
-
-  const openExtensions = (workspaceId?: string) => {
-    const nextWorkspaceId =
-      workspaceId && rootWorkspaceOptions.some((workspace) => workspace.id === workspaceId)
-        ? workspaceId
-        : extensionsWorkspaceId || rootWorkspaceOptions[0]?.id || "";
-    if (nextWorkspaceId) {
-      setExtensionsWorkspaceId(nextWorkspaceId);
-    }
-    setActiveView("extensions");
-  };
+  const openSkills = (workspaceId?: string) => openCustomize("skills", workspaceId);
+  const openExtensions = (workspaceId?: string) => openCustomize("extensions", workspaceId);
 
   const selectedThreadTarget =
     snapshot?.activeView === "threads" && selectedWorkspace && selectedSession
@@ -783,6 +780,7 @@ export default function App() {
   const mainClassName = [
     "main",
     sidePanelVisible ? "main--with-side-panel" : "",
+    panelExpansion.expanded ? "main--panel-expanded" : "",
     snapshot.startupDiagnostics.length > 0 ? "main--with-startup-diagnostics" : "",
   ]
     .filter(Boolean)
@@ -1347,6 +1345,7 @@ export default function App() {
             tabHintsVisible={sidePanelTabHintsVisible}
             onResize={workbenchWidth.setWidth}
             onTogglePanel={commands.toggleSidePanel}
+            expansion={panelExpansion}
             extensionViews={extensionViews.views}
             extensionViewsLoading={extensionViews.loading}
             extensionViewsError={extensionViews.error}

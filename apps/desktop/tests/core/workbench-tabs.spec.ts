@@ -600,3 +600,115 @@ test("shows and selects GPT-6 Sol from the upgraded Pi model catalog", async ({}
     await harness.close();
   }
 });
+
+test("the tool picker is a centered card grid and the panel can expand", async ({}, testInfo) => {
+  test.setTimeout(90_000);
+  const fixture = await prepareWorkspace();
+  const harness = await launchDesktop(fixture.userDataDir, {
+    agentDir: fixture.agentDir,
+    initialWorkspaces: [fixture.workspacePath],
+    testMode: "background",
+  });
+  try {
+    await harness.electronApp.evaluate(({ BrowserWindow }) => {
+      BrowserWindow.getAllWindows()[0]?.setContentSize(1440, 900);
+    });
+    const window = await harness.firstWindow();
+    await selectSession(window, TASK_A);
+    await openWorkbench(window);
+    const workbench = window.getByTestId("workbench");
+    const chooser = window.getByTestId("workbench-chooser");
+    const composer = window.getByTestId("composer");
+    const panelWidth = async () => Math.round((await workbench.boundingBox())!.width);
+    await expect.poll(panelWidth).toBe(440);
+    const showChooser = async () => {
+      if (!(await chooser.isVisible())) await window.getByTestId("workbench-add-tab").click();
+      await expect(chooser).toBeVisible();
+    };
+
+    // Three 126 x 100 cards on one row, centered in the panel.
+    const cardLayout = () =>
+      window.evaluate(() => {
+        const area = document
+          .querySelector("[data-testid=workbench-chooser]")!
+          .getBoundingClientRect();
+        const rects = [
+          ...document.querySelectorAll("[data-testid=workbench-chooser] .workbench__choice"),
+        ].map((card) => card.getBoundingClientRect());
+        const left = Math.min(...rects.map((rect) => rect.left));
+        const right = Math.max(...rects.map((rect) => rect.right));
+        const top = Math.min(...rects.map((rect) => rect.top));
+        const bottom = Math.max(...rects.map((rect) => rect.bottom));
+        return {
+          count: rects.length,
+          rows: new Set(rects.map((rect) => Math.round(rect.top))).size,
+          width: Math.round(rects[0]!.width),
+          height: Math.round(rects[0]!.height),
+          offsetX: Math.abs((left + right) / 2 - (area.left + area.right) / 2),
+          offsetY: Math.abs((top + bottom) / 2 - (area.top + area.bottom) / 2),
+        };
+      });
+    await showChooser();
+    await expect.poll(cardLayout).toMatchObject({ count: 3, rows: 1, width: 126, height: 100 });
+    const centered = await cardLayout();
+    expect(centered.offsetX).toBeLessThan(3);
+    expect(centered.offsetY).toBeLessThan(40);
+    await window.screenshot({ path: testInfo.outputPath("picker-default.png") });
+
+    // "+" follows the last tab, and the controls on the right keep their order.
+    await addTool(window, "Files");
+    const add = (await window.getByTestId("workbench-add-tab").boundingBox())!;
+    const lastTab = (await window.locator(".workbench__tab-wrapper").last().boundingBox())!;
+    const expandButton = window.getByTestId("workbench-expand");
+    const expandBox = (await expandButton.boundingBox())!;
+    const toggle = (await window.getByTestId("toggle-side-panel").boundingBox())!;
+    expect(add.x - (lastTab.x + lastTab.width)).toBeLessThan(12);
+    expect(expandBox.x).toBeGreaterThan(add.x);
+    expect(toggle.x).toBeGreaterThan(expandBox.x);
+    expect(Math.abs(add.y - expandBox.y)).toBeLessThan(2);
+
+    // Expand fills the main area and hides the thread; Restore returns the same width.
+    await expect(expandButton).toHaveAttribute("aria-pressed", "false");
+    await expandButton.click();
+    await expect(expandButton).toHaveAttribute("aria-pressed", "true");
+    await expect(expandButton).toHaveAccessibleName("Restore side panel");
+    await expect(composer).toBeHidden();
+    const mainBox = (await window.locator(".main").boundingBox())!;
+    expect(Math.abs((await workbench.boundingBox())!.width - mainBox.width)).toBeLessThan(2);
+    await expect(window.getByRole("separator", { name: "Side panel width" })).toBeHidden();
+    const sidebarToggle = (await window.getByTestId("sidebar-toggle").boundingBox())!;
+    const firstTab = (await window.locator(".workbench__tab-wrapper").first().boundingBox())!;
+    expect(firstTab.x).toBeGreaterThanOrEqual(sidebarToggle.x + sidebarToggle.width);
+    await window.screenshot({ path: testInfo.outputPath("expanded.png") });
+    await expandButton.click();
+    await expect(expandButton).toHaveAttribute("aria-pressed", "false");
+    await expect(composer).toBeVisible();
+    await expect.poll(panelWidth).toBe(440);
+
+    // Another thread, or hiding the panel, ends the expansion.
+    await expandButton.click();
+    await expect(composer).toBeHidden();
+    await selectSession(window, TASK_B);
+    await expect(composer).toBeVisible();
+    await selectSession(window, TASK_A);
+    await openWorkbench(window);
+    await expect(expandButton).toHaveAttribute("aria-pressed", "false");
+    await expandButton.click();
+    await window.getByTestId("toggle-side-panel").click();
+    await expect(workbench).toHaveCount(0);
+    await window.getByTestId("toggle-side-panel").click();
+    await expect(expandButton).toHaveAttribute("aria-pressed", "false");
+    await expect(composer).toBeVisible();
+
+    // The cards wrap to two columns at the narrowest panel width.
+    await showChooser();
+    const handle = window.getByRole("separator", { name: "Side panel width" });
+    await handle.focus();
+    await handle.press("Home");
+    await expect.poll(panelWidth).toBe(320);
+    await expect.poll(async () => (await cardLayout()).rows).toBe(2);
+    await window.screenshot({ path: testInfo.outputPath("picker-narrow.png") });
+  } finally {
+    await harness.close();
+  }
+});
