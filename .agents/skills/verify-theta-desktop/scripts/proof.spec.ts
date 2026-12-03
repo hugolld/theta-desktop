@@ -99,7 +99,7 @@ test("visible app navigation and settings persistence without test hooks", async
         await page.getByRole("button", { name: "Conversations", exact: true }).click();
         await page
           .getByRole("complementary")
-          .getByRole("button", { name: "New thread", exact: true })
+          .getByRole("button", { name: "New chat", exact: true })
           .click();
         await expect(page.getByTestId("new-thread-composer")).toBeVisible();
         await page.getByTestId("new-thread-composer").fill("Visible verification draft");

@@ -77,7 +77,7 @@ export function buildPaletteActions(context: PaletteActionContext): readonly Pal
   if (context.hasWorkspace) {
     actions.push({
       id: "new-thread",
-      title: "New thread",
+      title: "New chat",
       icon: <PlusIcon />,
       hint: formatShortcut(platform, "N"),
       run: context.newThread,

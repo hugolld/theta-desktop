@@ -133,9 +133,9 @@ test("the Notebook pane renders the project journal and appends live", async () 
     await waitForWorkspaceByPath(window, workspace);
     await window
       .getByRole("complementary")
-      .getByRole("button", { name: "New thread", exact: true })
+      .getByRole("button", { name: "New chat", exact: true })
       .click();
-    await window.getByLabel("New thread prompt", { exact: true }).fill("Start the research log");
+    await window.getByLabel("New chat prompt", { exact: true }).fill("Start the research log");
     await window.getByRole("button", { name: "Start thread", exact: true }).click();
     await expect(window.locator(".chat-header__title")).toBeVisible();
     await expect(window.locator(".timeline-item--assistant .message__content").last()).toHaveText(
@@ -185,9 +185,9 @@ test("the Notebook pane shows an empty state and follows the journal's creation"
     await waitForWorkspaceByPath(window, workspace);
     await window
       .getByRole("complementary")
-      .getByRole("button", { name: "New thread", exact: true })
+      .getByRole("button", { name: "New chat", exact: true })
       .click();
-    await window.getByLabel("New thread prompt", { exact: true }).fill("Start the research log");
+    await window.getByLabel("New chat prompt", { exact: true }).fill("Start the research log");
     await window.getByRole("button", { name: "Start thread", exact: true }).click();
     await expect(window.locator(".chat-header__title")).toBeVisible();
 

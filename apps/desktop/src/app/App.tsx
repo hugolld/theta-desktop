@@ -1141,7 +1141,7 @@ export default function App() {
                 <div className="empty-panel">
                   <div className="session-header__eyebrow">Workspace</div>
                   <h1>Open a folder to start</h1>
-                  <p>Add a project folder before creating a new thread.</p>
+                  <p>Add a project folder before creating a new chat.</p>
                 </div>
               </section>
             )
@@ -1320,7 +1320,7 @@ export default function App() {
                       )
                     }
                   >
-                    New thread
+                    New chat
                   </button>
                 </div>
               </div>

@@ -162,7 +162,7 @@ const HOST_ACTION_SLASH_COMMANDS: readonly ComposerSlashCommand[] = [
     id: "host:name",
     kind: "name",
     command: "/name",
-    template: "/name New thread title",
+    template: "/name New chat title",
     title: "Rename",
     description: "Rename the current session",
     submitMode: "prefill",

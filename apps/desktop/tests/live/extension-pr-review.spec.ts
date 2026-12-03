@@ -80,12 +80,9 @@ test("a real provider records PR findings through the installed extension and pr
       .context()
       .tracing.start({ screenshots: true, snapshots: true, sources: true });
     tracing = true;
+    await window.locator(".sidebar").getByRole("button", { name: "New chat", exact: true }).click();
     await window
-      .locator(".sidebar")
-      .getByRole("button", { name: "New thread", exact: true })
-      .click();
-    await window
-      .getByLabel("New thread prompt", { exact: true })
+      .getByLabel("New chat prompt", { exact: true })
       .fill(
         'This workspace has an explicit requirement: search("") must return an empty array, and search("text") must return ["text"]. A PR review will follow. For now reply exactly READY without changing files.',
       );

@@ -15,16 +15,16 @@ Users create a separate Git workspace or choose a worktree environment for a new
 - Remove worktree (with a confirmation) is in that menu only when a Theta worktree shows as its own row, which happens only when its root folder is not open. The app refuses to remove any other checkout.
 - The Fork modal offers Same worktree or New worktree; New worktree can be disabled.
 - The old Worktrees side panel has been removed; it is not an entry point.
-- Click New thread in the sidebar, or the folder row's "+" (`New thread in <folder>`), and choose Local or Worktree. Under Time grouping the folder row and its "+" hide once the folder has threads.
+- Click New chat in the sidebar, or the folder row's "+" (`New chat in <folder>`), and choose Local or Worktree. Under Time grouping the folder row and its "+" hide once the folder has threads.
 
 ## Driving it with Playwright
 
 Preconditions: isolated profile and disposable Git repository with an initial commit; working Git executable. Never use the user's checkout as the worktree fixture.
 
-- **Visible maintenance:** `.agents/skills/verify-theta-desktop/scripts/prove.sh --maintenance` uses a disposable Git repository (never the user's checkout). Time grouping hides the folder row once that folder has threads, so the recipe opens Customize Sidebar, chooses Grouping → Workspace, then clicks `Workspace actions for ${name}` and `Create permanent worktree`. It requires the selected workspace path in `git worktree list --porcelain`, opens New thread, and requires exact Local and Worktree buttons.
+- **Visible maintenance:** `.agents/skills/verify-theta-desktop/scripts/prove.sh --maintenance` uses a disposable Git repository (never the user's checkout). Time grouping hides the folder row once that folder has threads, so the recipe opens Customize Sidebar, chooses Grouping → Workspace, then clicks `Workspace actions for ${name}` and `Create permanent worktree`. It requires the selected workspace path in `git worktree list --porcelain`, opens New chat, and requires exact Local and Worktree buttons.
 - **Core regression:** `pnpm --filter @theta-desktop/desktop run test:e2e:runner -- apps/desktop/tests/core/worktrees.spec.ts`.
 - **Create:** click the button named `Workspace actions for ${rootWorkspace.name}`, then `Create permanent worktree`. Assert the selected workspace represents the created worktree and inspect its actual Git worktree record on disk.
-- **Environment:** click the sidebar's top New thread button (`.sidebar__new`); a thread still waiting for its title is also named New thread. Require `new-thread-composer` plus exact Local and Worktree buttons.
+- **Environment:** click the sidebar's top New chat button (`.sidebar__new`); a thread still waiting for its title is also named New chat. Require `new-thread-composer` plus exact Local and Worktree buttons.
 - **Proof:** capture menu action, selected workspace, filesystem/Git result, and environment choices. Run the profile-isolation case when changing discovery or ownership.
 
 ## Gotchas

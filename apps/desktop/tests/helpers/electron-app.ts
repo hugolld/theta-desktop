@@ -1873,9 +1873,7 @@ export async function openNewThread(window: Page): Promise<void> {
   if (await composer.isVisible().catch(() => false)) {
     return;
   }
-  const button = window
-    .locator(".sidebar")
-    .getByRole("button", { name: "New thread", exact: true });
+  const button = window.locator(".sidebar").getByRole("button", { name: "New chat", exact: true });
   await expect(button).toBeVisible({ timeout: 15_000 });
   await expect(button).toBeEnabled({ timeout: 15_000 });
   await button.click();
@@ -1909,7 +1907,7 @@ export async function startThreadFromSurface(
   }
   const startButton = window.getByRole("button", { name: "Start thread" });
   if (prompt) {
-    await window.getByLabel("New thread prompt").fill(prompt);
+    await window.getByLabel("New chat prompt").fill(prompt);
   }
   await expect(startButton).toBeEnabled({ timeout: 15_000 });
   await startButton.click();

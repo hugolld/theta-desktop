@@ -250,7 +250,7 @@ export const en = {
   "settings.shortcuts.toggleSidebar": "Toggle sidebar",
   "settings.shortcuts.toggleSidePanel": "Toggle side panel",
   "settings.shortcuts.newWindow": "New window",
-  "settings.shortcuts.newThread": "New thread",
+  "settings.shortcuts.newThread": "New chat",
   "settings.shortcuts.switchRecent": "Switch to recent thread",
   "settings.shortcuts.cycleThreads": "Cycle through threads",
   "settings.shortcuts.findInThread": "Find in thread",

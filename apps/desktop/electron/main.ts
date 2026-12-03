@@ -862,7 +862,7 @@ function installApplicationMenu(): void {
       label: "File",
       submenu: [
         {
-          label: "New Thread",
+          label: "New Chat",
           accelerator: "CommandOrControl+N",
           click: () => {
             const window = BrowserWindow.getFocusedWindow() ?? mainWindow;

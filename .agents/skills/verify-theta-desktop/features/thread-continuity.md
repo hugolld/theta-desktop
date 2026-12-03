@@ -33,5 +33,5 @@ Preconditions: Alpha and Bravo created through the visible composer by the defau
 ## Gotchas
 
 - Re-seeding the agent directory between launches invalidates persistence testing.
-- Opening New thread and typing without submitting does not prove thread creation.
+- Opening New chat and typing without submitting does not prove thread creation.
 - The background-completion check means another conversation is selected; the app window stays visible throughout.

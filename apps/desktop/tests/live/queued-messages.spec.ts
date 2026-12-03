@@ -38,10 +38,10 @@ test("queues follow-ups with Enter and steers the current run with Cmd+Enter", a
 
     await window
       .getByRole("complementary")
-      .getByRole("button", { name: "New thread", exact: true })
+      .getByRole("button", { name: "New chat", exact: true })
       .click();
     await window
-      .getByLabel("New thread prompt")
+      .getByLabel("New chat prompt")
       .fill(
         'Use your bash or shell tool to run `python - <<\'PY\'\nimport time\nprint("queue-start")\ntime.sleep(8)\nprint("queue-end")\nPY` and, after the tool call, reply with exactly BASELINE_DONE.',
       );

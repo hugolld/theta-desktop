@@ -50,9 +50,7 @@ test("Cmd/Ctrl+K finds chats and actions, Cmd/Ctrl+P opens files", async () => {
       /Beta review thread.*Current/,
       /Alpha planning thread/,
     ]);
-    await expect(palette(window).getByRole("group", { name: "Actions" })).toContainText(
-      "New thread",
-    );
+    await expect(palette(window).getByRole("group", { name: "Actions" })).toContainText("New chat");
 
     // Typing ranks chat titles; Enter opens the highlighted one.
     await window.keyboard.type("alpha plan");

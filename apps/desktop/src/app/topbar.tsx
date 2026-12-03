@@ -67,7 +67,7 @@ export function Topbar({
         ) : activeView === "new-thread" && rootWorkspace ? (
           <>
             <span className="topbar__separator">/</span>
-            <span className="topbar__session">New thread</span>
+            <span className="topbar__session">New chat</span>
           </>
         ) : null}
       </div>

@@ -128,7 +128,7 @@ for (const width of NARROW_WIDTHS) {
 
       // Starting a new thread from the drawer closes it.
       await reopenDrawer(window);
-      await window.locator(".sidebar").getByRole("button", { name: "New thread" }).first().click();
+      await window.locator(".sidebar").getByRole("button", { name: "New chat" }).first().click();
       await expect(window.getByTestId("new-thread-composer")).toBeVisible();
       await expectDrawerClosed(window);
 

@@ -279,7 +279,7 @@ export function ScheduledTaskEditor({
               checked={targetKind === "new-thread"}
               onChange={() => setTargetKind("new-thread")}
             />
-            New thread for this task
+            New chat for this task
           </label>
           <label className="scheduled-editor__choice">
             <input

@@ -23,7 +23,7 @@ test("runs /tree summarize flow against a real provider and surfaces the branch 
     const window = await harness.firstWindow();
     await window
       .getByRole("complementary")
-      .getByRole("button", { name: "New thread", exact: true })
+      .getByRole("button", { name: "New chat", exact: true })
       .click();
 
     const newThreadComposer = window.getByTestId("new-thread-composer");

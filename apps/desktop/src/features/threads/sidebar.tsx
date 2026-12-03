@@ -464,7 +464,7 @@ export function Sidebar(props: SidebarProps) {
           onClick={() => onNewThread()}
         >
           <PlusIcon />
-          <span>New thread</span>
+          <span>New chat</span>
         </button>
 
         <div className="sidebar__nav">
@@ -862,9 +862,9 @@ function WorkspaceFolderContent(
         <span className="workspace-row__actions">
           {onNewThread ? (
             <button
-              aria-label={`New thread in ${workspace.name}`}
+              aria-label={`New chat in ${workspace.name}`}
               className="icon-button workspace-row__action-button"
-              title="New thread"
+              title="New chat"
               type="button"
               onClick={() => {
                 // The new thread lands in this folder, so open it to keep the row in view.

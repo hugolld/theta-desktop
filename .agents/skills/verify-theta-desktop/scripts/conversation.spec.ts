@@ -175,9 +175,9 @@ test("real conversation: stream, switch, tool, stop, archive, restart", async ()
   const start = async (prompt: string) => {
     await page
       .getByRole("complementary")
-      .getByRole("button", { name: "New thread", exact: true })
+      .getByRole("button", { name: "New chat", exact: true })
       .click();
-    await page.getByLabel("New thread prompt", { exact: true }).fill(prompt);
+    await page.getByLabel("New chat prompt", { exact: true }).fill(prompt);
     await page.getByRole("button", { name: "Start thread", exact: true }).click();
     await expect(page.getByTestId("send")).toHaveAttribute("aria-label", "Stop run", {
       timeout: 30_000,
