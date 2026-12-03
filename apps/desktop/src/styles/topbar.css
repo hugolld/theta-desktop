@@ -135,8 +135,9 @@
   transform: none;
 }
 
-/* Sits in the topbar row at the start edge, mirroring the side-panel toggle at its end.
- * 9px centers the 30px button in the 48px topbar. */
+/* Pinned to the window's start edge in the top row, mirroring the side-panel toggle at
+ * its end, whether the sidebar is open or closed. 9px centers the 30px button in the
+ * 48px row. */
 .sidebar-toggle {
   -webkit-app-region: no-drag;
   position: absolute;
@@ -157,18 +158,6 @@
   transform: none;
 }
 
-/* Desktop with the sidebar open: start after the sidebar column, with the same
- * 16px inset as the topbar's end padding, and push the title past the toggle. */
-.shell:not(.shell--sidebar-collapsed) .sidebar-toggle {
-  left: calc(min(var(--sidebar-width), 45vw) + var(--titlebar-toggle-main-gap));
-}
-
-.shell:not(.shell--sidebar-collapsed) .topbar {
-  padding-left: calc(
-    var(--titlebar-toggle-main-gap) + var(--titlebar-toggle-size) + var(--space-2)
-  );
-}
-
 /* Custom window frame (Linux and browser mode) draws no traffic lights, so a
  * collapsed toggle can use the same 16px inset as the side-panel button. macOS
  * keeps the 86px inset that clears its traffic lights. */
@@ -177,12 +166,8 @@
 }
 
 /* Narrow window: the sidebar is an overlay drawer over the full-width topbar, so
- * the toggle keeps the collapsed inset and the title clears it. */
+ * the title clears the toggle. */
 @media (max-width: 760px) {
-  .shell:not(.shell--sidebar-collapsed) .sidebar-toggle {
-    left: var(--titlebar-toggle-left);
-  }
-
   .shell:not(.shell--sidebar-collapsed) .topbar {
     padding-left: var(--titlebar-collapsed-main-padding-left);
   }
