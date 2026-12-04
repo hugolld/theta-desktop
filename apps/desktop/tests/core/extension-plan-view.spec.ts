@@ -175,9 +175,9 @@ test("the Plans pane renders plan objects, their revisions and plan-review decis
     await waitForWorkspaceByPath(window, workspace);
     await window
       .getByRole("complementary")
-      .getByRole("button", { name: "New thread", exact: true })
+      .getByRole("button", { name: "New chat", exact: true })
       .click();
-    await window.getByLabel("New thread prompt", { exact: true }).fill("Start the plan review");
+    await window.getByLabel("New chat prompt", { exact: true }).fill("Start the plan review");
     await window.getByRole("button", { name: "Start thread", exact: true }).click();
     await expect(window.locator(".chat-header__title")).toBeVisible();
     await expect(window.locator(".timeline-item--assistant .message__content").last()).toHaveText(
@@ -265,9 +265,9 @@ test("the Plans pane shows an empty state, follows the plans directory's creatio
     await waitForWorkspaceByPath(window, workspace);
     await window
       .getByRole("complementary")
-      .getByRole("button", { name: "New thread", exact: true })
+      .getByRole("button", { name: "New chat", exact: true })
       .click();
-    await window.getByLabel("New thread prompt", { exact: true }).fill("Start the plan review");
+    await window.getByLabel("New chat prompt", { exact: true }).fill("Start the plan review");
     await window.getByRole("button", { name: "Start thread", exact: true }).click();
     await expect(window.locator(".chat-header__title")).toBeVisible();
 

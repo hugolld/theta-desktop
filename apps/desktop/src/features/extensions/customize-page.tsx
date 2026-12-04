@@ -98,13 +98,13 @@ export function CustomizePage({
   };
 
   return (
-    <section className="canvas">
+    <section className="canvas" data-testid={`${tab}-surface`}>
       <div className="conversation settings-view">
         <header className="view-header">
           <div>
-            <h1 className="view-header__title">Skills and extensions</h1>
+            <h1 className="view-header__title">Customizations</h1>
             <p className="view-header__body">
-              Reusable workflows and runtime add-ons pi loads for{" "}
+              Reusable workflows and runtime add-ons Theta loads for{" "}
               {workspace?.name ?? "this workspace"}.
             </p>
           </div>
@@ -178,7 +178,7 @@ export function CustomizePage({
         >
           {!workspace ? (
             <div className="settings-group resource-empty">
-              <div className="resource-empty__title">Open a folder first</div>
+              <div className="resource-empty__title">Open a project first</div>
               <p className="resource-empty__body">
                 Skills and extensions are discovered per workspace, plus your user folders.
               </p>

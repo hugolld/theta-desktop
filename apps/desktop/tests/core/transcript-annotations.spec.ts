@@ -466,9 +466,9 @@ test("a drag past the end of a streaming reply skips the Working line", async ()
     await waitForWorkspaceByPath(page, workspacePath);
     await page
       .getByRole("complementary")
-      .getByRole("button", { name: "New thread", exact: true })
+      .getByRole("button", { name: "New chat", exact: true })
       .click();
-    await page.getByLabel("New thread prompt", { exact: true }).fill("Start a long reply");
+    await page.getByLabel("New chat prompt", { exact: true }).fill("Start a long reply");
     await page.getByRole("button", { name: "Start thread", exact: true }).click();
     const reply = page.locator(".timeline-item--assistant [data-annotation-root]").last();
     await expect(reply).toHaveText(STREAMING_REPLY);

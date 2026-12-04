@@ -65,9 +65,11 @@
   min-height: 0;
   min-width: 0;
   max-height: none;
-  /* The scrollbar takes its width out of the right gutter, so the transcript
-   * lines up with the header and composer column on both sides. */
-  padding-inline: var(--thread-gutter) calc(var(--thread-gutter) - var(--scrollbar-size));
+  /* Same inset on both sides as the composer, so the reading column shares
+   * the composer's center. A classic scrollbar sits inside the right inset. */
+  padding-inline: var(--thread-gutter);
+  /* Clears the composer's glass overlap so the last row can scroll above it. */
+  padding-bottom: calc(var(--space-4) * 2);
   scrollbar-gutter: stable;
 }
 

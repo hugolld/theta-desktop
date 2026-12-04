@@ -35,7 +35,7 @@ test("attached files reach the real runtime as usable context", async () => {
     );
 
     await window
-      .getByLabel("New thread prompt")
+      .getByLabel("New chat prompt")
       .fill(
         "Read the attached file from disk and reply with only the exact sentinel string it contains.",
       );

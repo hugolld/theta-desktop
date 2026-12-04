@@ -109,7 +109,7 @@ for (const width of NARROW_WIDTHS) {
 
       // So does the workspace actions menu, which has no menu role of its own.
       await chooseThreadGrouping(window, "workspace");
-      await window.getByRole("button", { name: /^Workspace actions for / }).click();
+      await window.getByRole("button", { name: /^Project actions for / }).click();
       await expect(window.locator(".workspace-menu")).toBeVisible();
       await window.keyboard.press("Escape");
       await expect(window.locator(".workspace-menu")).toHaveCount(0);
@@ -128,7 +128,7 @@ for (const width of NARROW_WIDTHS) {
 
       // Starting a new thread from the drawer closes it.
       await reopenDrawer(window);
-      await window.locator(".sidebar").getByRole("button", { name: "New thread" }).first().click();
+      await window.locator(".sidebar").getByRole("button", { name: "New chat" }).first().click();
       await expect(window.getByTestId("new-thread-composer")).toBeVisible();
       await expectDrawerClosed(window);
 

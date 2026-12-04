@@ -7,6 +7,8 @@ import {
   launchDesktop,
   makeUserDataDir,
   makeWorkspace,
+  openExtensionsPage,
+  openSkillsPage,
   waitForWorkspaceByPath,
 } from "../helpers/electron-app";
 
@@ -109,6 +111,15 @@ async function expectSecondaryTakeover(window: Page, testId: string): Promise<vo
   await expect(window.getByTestId("sidebar-toggle")).toHaveCount(0);
 }
 
+/** Customizations is a main-pane page: the primary sidebar and its toggle stay in the shell. */
+async function expectCustomizeInShell(window: Page, testId: string): Promise<void> {
+  await expect(window.getByTestId(testId)).toBeVisible();
+  await expect(window.locator(".secondary-surface__sidebar")).toHaveCount(0);
+  await expect(window.locator(".sidebar")).toBeVisible();
+  await expect(window.getByTestId("sidebar-toggle")).toBeVisible();
+  await expect(window.getByTestId("sidebar-customize")).toHaveClass(/sidebar__nav-item--active/);
+}
+
 async function writeTakeoverProof(window: Page, name: string): Promise<void> {
   const proofDir = process.env.THETA_APP_TAKEOVER_PROOF_DIR;
   if (proofDir) {
@@ -172,20 +183,19 @@ test("toggles and persists the primary sidebar from the button and keyboard shor
     await window.getByRole("button", { name: "Back to app", exact: true }).click();
 
     await restoreSidebarIfNeeded(window);
-    await window.getByRole("button", { name: "Skills", exact: true }).click();
-    await expectSecondaryTakeover(window, "skills-surface");
+    await openSkillsPage(window);
+    await expectCustomizeInShell(window, "skills-surface");
     await writeTakeoverProof(window, "skills-light.png");
     await window.keyboard.press(desktopShortcut("B"));
-    await expect.poll(async () => (await getDesktopState(window)).sidebarCollapsed).toBe(false);
-    await window.getByRole("button", { name: "Back to app", exact: true }).click();
-
-    await restoreSidebarIfNeeded(window);
-    await window.getByRole("button", { name: "Extensions", exact: true }).click();
-    await expectSecondaryTakeover(window, "extensions-surface");
-    await writeTakeoverProof(window, "extensions-light.png");
+    await expectSidebarCollapsed(window, true);
     await window.keyboard.press(desktopShortcut("B"));
-    await expect.poll(async () => (await getDesktopState(window)).sidebarCollapsed).toBe(false);
-    await window.getByRole("button", { name: "Back to app", exact: true }).click();
+    await expectSidebarCollapsed(window, false);
+
+    await openExtensionsPage(window);
+    await expectCustomizeInShell(window, "extensions-surface");
+    await writeTakeoverProof(window, "extensions-light.png");
+    await window.getByRole("button", { name: "Conversations", exact: true }).click();
+    await expect(window.getByTestId("extensions-surface")).toHaveCount(0);
 
     await window.keyboard.press(desktopShortcut(","));
     await expectSecondaryTakeover(window, "settings-surface");
@@ -193,15 +203,14 @@ test("toggles and persists the primary sidebar from the button and keyboard shor
     await writeTakeoverProof(window, "settings-dark.png");
     await window.getByRole("button", { name: "Back to app", exact: true }).click();
 
-    await window.getByRole("button", { name: "Skills", exact: true }).click();
-    await expectSecondaryTakeover(window, "skills-surface");
+    await openSkillsPage(window);
+    await expectCustomizeInShell(window, "skills-surface");
     await writeTakeoverProof(window, "skills-dark.png");
-    await window.getByRole("button", { name: "Back to app", exact: true }).click();
 
-    await window.getByRole("button", { name: "Extensions", exact: true }).click();
-    await expectSecondaryTakeover(window, "extensions-surface");
+    await openExtensionsPage(window);
+    await expectCustomizeInShell(window, "extensions-surface");
     await writeTakeoverProof(window, "extensions-dark.png");
-    await window.getByRole("button", { name: "Back to app", exact: true }).click();
+    await window.getByRole("button", { name: "Conversations", exact: true }).click();
 
     await restoreSidebarIfNeeded(window);
     await window.getByTestId("sidebar-toggle").click();

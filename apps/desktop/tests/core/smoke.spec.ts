@@ -46,10 +46,10 @@ test("boots an existing workspace and starts a new thread through the real UI", 
     await expect(window.getByTestId("workspace-list")).toContainText(basename(workspacePath));
     await window
       .getByRole("complementary")
-      .getByRole("button", { name: "New thread", exact: true })
+      .getByRole("button", { name: "New chat", exact: true })
       .click();
 
-    const prompt = window.getByLabel("New thread prompt");
+    const prompt = window.getByLabel("New chat prompt");
     await expect(prompt).toBeVisible();
     await expect(prompt).toBeFocused();
     await expect(window.getByRole("heading", { name: "Let's build" })).toBeVisible();

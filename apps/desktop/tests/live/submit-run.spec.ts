@@ -25,9 +25,9 @@ test("submits a real prompt and shows the response in the transcript", async () 
 
     await window
       .getByRole("complementary")
-      .getByRole("button", { name: "New thread", exact: true })
+      .getByRole("button", { name: "New chat", exact: true })
       .click();
-    await window.getByLabel("New thread prompt").fill("Reply with only the uppercase word READY.");
+    await window.getByLabel("New chat prompt").fill("Reply with only the uppercase word READY.");
     await window.getByRole("button", { name: "Start thread" }).click();
 
     await expect(

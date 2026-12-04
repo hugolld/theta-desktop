@@ -96,7 +96,7 @@ test("command palette shows recents and actions until a query", () => {
   ]);
   expect(
     titles(buildCommandSections({ query: "", filter: "workspaces", chats, workspaces, actions })),
-  ).toEqual([["Workspaces", ["theta"]]]);
+  ).toEqual([["Projects", ["theta"]]]);
 });
 
 test("a query puts the strongest kind first and drops empty kinds", () => {

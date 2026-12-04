@@ -26,9 +26,9 @@ test("opening New thread flushes the current conversation draft before navigatio
     await window.getByTestId("composer").fill(draft);
     await window
       .getByRole("complementary")
-      .getByRole("button", { name: "New thread", exact: true })
+      .getByRole("button", { name: "New chat", exact: true })
       .click();
-    await expect(window.getByLabel("New thread prompt", { exact: true })).toBeVisible();
+    await expect(window.getByLabel("New chat prompt", { exact: true })).toBeVisible();
     await expect.poll(async () => (await getDesktopState(window)).composerDraft).toBe(draft);
     await createNamedThread(window, "Another conversation");
     await expect(window.getByTestId("composer")).toHaveValue("");

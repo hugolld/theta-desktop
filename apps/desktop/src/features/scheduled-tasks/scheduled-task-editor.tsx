@@ -247,7 +247,7 @@ export function ScheduledTaskEditor({
             data-testid="scheduled-task-instruction"
             value={instruction}
             onChange={(event) => setInstruction(event.target.value)}
-            placeholder="What should pi do when this runs?"
+            placeholder="What should Theta do when this runs?"
             rows={5}
           />
         </label>
@@ -279,7 +279,7 @@ export function ScheduledTaskEditor({
               checked={targetKind === "new-thread"}
               onChange={() => setTargetKind("new-thread")}
             />
-            New thread for this task
+            New chat for this task
           </label>
           <label className="scheduled-editor__choice">
             <input

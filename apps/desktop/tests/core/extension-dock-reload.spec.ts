@@ -4,6 +4,8 @@ import {
   launchDesktop,
   makeUserDataDir,
   makeWorkspace,
+  closeCustomizePage,
+  openExtensionsPage,
 } from "../helpers/electron-app";
 import { expect, test } from "@playwright/test";
 
@@ -70,21 +72,21 @@ test("resets dock expansion on /reload and extension enable or disable transitio
     await expect(dockSummary).toHaveText("Session ready");
     await expect(dockBody).toHaveCount(0);
 
-    await window.getByRole("button", { name: "Extensions", exact: true }).click();
+    await openExtensionsPage(window);
     const extensionCard = window
       .getByTestId("extensions-list")
       .getByRole("button", { name: /reload-dock-extension/i });
     await extensionCard.click();
     await window.getByRole("switch", { name: "Enabled", exact: true }).click();
     await expect(window.getByRole("switch", { name: "Enabled", exact: true })).not.toBeChecked();
-    await window.getByRole("button", { name: "Back to app", exact: true }).click();
+    await closeCustomizePage(window);
     await expect(window.getByTestId("extension-dock")).toHaveCount(0);
 
-    await window.getByRole("button", { name: "Extensions", exact: true }).click();
+    await openExtensionsPage(window);
     await extensionCard.click();
     await window.getByRole("switch", { name: "Enabled", exact: true }).click();
     await expect(window.getByRole("switch", { name: "Enabled", exact: true })).toBeChecked();
-    await window.getByRole("button", { name: "Back to app", exact: true }).click();
+    await closeCustomizePage(window);
     await expect(dockSummary).toHaveText("Session ready");
     await expect(dockBody).toHaveCount(0);
   } finally {
@@ -120,9 +122,9 @@ test("refreshes runtime with new extension output and keeps the dock collapsed a
       "reload-dock-extension.ts",
       refreshedExtensionSource,
     );
-    await window.getByRole("button", { name: "Extensions", exact: true }).click();
+    await openExtensionsPage(window);
     await window.getByRole("button", { name: "Refresh", exact: true }).click();
-    await window.getByRole("button", { name: "Back to app", exact: true }).click();
+    await closeCustomizePage(window);
 
     await expect(dockSummary).toHaveText("Refreshed session ready");
     await expect(dockBody).toHaveCount(0);

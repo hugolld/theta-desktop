@@ -65,7 +65,7 @@ export const en = {
   "ui.codeMode": "Code mode",
   "ui.alwaysOn": "Always on",
   "ui.letsTheModelRunScriptsThatCallToolsTurningItOnAlso":
-    "Lets the model run scripts that call tools. Turning it on also applies to open threads; turning it off applies to new threads. Off, pi turns it on when an MCP server needs it.",
+    "Lets the model run scripts that call tools. Turning it on also applies to open threads; turning it off applies to new threads. Off, Theta turns it on when an MCP server needs it.",
   "ui.codeModeAlwaysOn": "Code mode always on",
   "ui.thisProjectValue": "This project · {target}",
   "ui.enableValue4": "Enable {name}",
@@ -75,7 +75,7 @@ export const en = {
   "ui.serverName": "Server name",
   "ui.whatItDoes": "What it does",
   "ui.optionalPiTellsTheModelAboutTheServerWithIt":
-    "Optional. pi tells the model about the server with it.",
+    "Optional. Theta tells the model about the server with it.",
   "ui.serverDescription": "Server description",
   "ui.searchesTheTeamSDocs": "Searches the team's docs",
   "ui.type": "Type",
@@ -115,7 +115,8 @@ export const en = {
   "ui.yourDefaultModelUsesThisProviderButItIsNotConnected":
     "Your default model uses this provider, but it is not connected.",
   "ui.connected": "Connected",
-  "ui.piPicksModelsFromConnectedProvidersFirst": "pi picks models from connected providers first.",
+  "ui.piPicksModelsFromConnectedProvidersFirst":
+    "Theta picks models from connected providers first.",
   "ui.noProvidersConnectedYetSignInOrAddAnAPIKeyBelow":
     "No providers connected yet. Sign in or add an API key below.",
   "ui.available": "Available",
@@ -152,10 +153,8 @@ export const en = {
   "settings.nav.providers": "Providers",
   "settings.nav.models": "Models",
   "settings.nav.mcp": "MCP servers",
-  "settings.nav.customize": "Skills and extensions",
   "settings.group.app": "App",
   "settings.group.agent": "Agent",
-  "settings.group.customize": "Customize",
   "settings.section.general.description": "App and runtime defaults.",
   "settings.section.appearance.description":
     "Choose light, dark or system mode and a color preset.",
@@ -165,7 +164,7 @@ export const en = {
   "settings.section.models.description":
     "Choose the default model and which models appear in pickers.",
   "settings.section.mcp.description":
-    "Add, remove and switch the MCP servers pi connects in each thread.",
+    "Add, remove and switch the MCP servers Theta connects in each thread.",
   "settings.general.groupAgent": "Agent",
   "settings.general.modelScope.title": "Model settings scope",
   "settings.general.modelScope.description":
@@ -251,7 +250,7 @@ export const en = {
   "settings.shortcuts.toggleSidebar": "Toggle sidebar",
   "settings.shortcuts.toggleSidePanel": "Toggle side panel",
   "settings.shortcuts.newWindow": "New window",
-  "settings.shortcuts.newThread": "New thread",
+  "settings.shortcuts.newThread": "New chat",
   "settings.shortcuts.switchRecent": "Switch to recent thread",
   "settings.shortcuts.cycleThreads": "Cycle through threads",
   "settings.shortcuts.findInThread": "Find in thread",

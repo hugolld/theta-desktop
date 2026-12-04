@@ -14,7 +14,7 @@ import type {
   WorkspaceRecord,
 } from "../../../contracts/desktop-state";
 import type { MentionOption } from "../conversation/hooks/use-mention-menu";
-import { ArrowUpIcon, PiLogoMark, PlusIcon } from "../../ui/icons";
+import { ArrowUpIcon, PlusIcon, ThetaLogoMark } from "../../ui/icons";
 import {
   MODEL_OPTIONS_EMPTY_TITLE,
   type ComposerSlashCommand,
@@ -145,8 +145,8 @@ export function NewThreadView({
     return (
       <section className="canvas canvas--empty">
         <div className="empty-panel">
-          <div className="session-header__eyebrow">New thread</div>
-          <h1>Open a folder to begin</h1>
+          <div className="session-header__eyebrow">New chat</div>
+          <h1>Open a project to begin</h1>
           <p>
             Select a repository from the sidebar first, then start a local or worktree-backed
             thread.
@@ -161,12 +161,12 @@ export function NewThreadView({
       <div className="new-thread">
         <div className="new-thread__hero">
           <div className="new-thread__logo" data-testid="new-thread-logo">
-            <PiLogoMark />
+            <ThetaLogoMark />
           </div>
-          <div className="new-thread__eyebrow">New thread</div>
+          <div className="new-thread__eyebrow">New chat</div>
           <h1 className="new-thread__title">Let&apos;s build</h1>
           <label className="new-thread__workspace-picker">
-            <span className="sr-only">Workspace</span>
+            <span className="sr-only">Project</span>
             <select
               className="new-thread__workspace"
               value={workspace.id}
@@ -221,10 +221,10 @@ export function NewThreadView({
               selectedMentionIndex={selectedMentionIndex}
               onSelectMention={onSelectMention}
               onEnableMentionExtension={onEnableMentionExtension}
-              textareaLabel="New thread prompt"
+              textareaLabel="New chat prompt"
               textareaTestId="new-thread-composer"
               textareaClassName="new-thread__textarea"
-              textareaPlaceholder="Ask pi anything, use / for commands and skills"
+              textareaPlaceholder="Ask Theta anything, use / for commands and skills"
               footer={
                 <NewThreadComposerFooter
                   runtime={runtime}

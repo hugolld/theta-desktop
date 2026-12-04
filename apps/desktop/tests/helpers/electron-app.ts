@@ -1873,9 +1873,7 @@ export async function openNewThread(window: Page): Promise<void> {
   if (await composer.isVisible().catch(() => false)) {
     return;
   }
-  const button = window
-    .locator(".sidebar")
-    .getByRole("button", { name: "New thread", exact: true });
+  const button = window.locator(".sidebar").getByRole("button", { name: "New chat", exact: true });
   await expect(button).toBeVisible({ timeout: 15_000 });
   await expect(button).toBeEnabled({ timeout: 15_000 });
   await button.click();
@@ -1909,7 +1907,7 @@ export async function startThreadFromSurface(
   }
   const startButton = window.getByRole("button", { name: "Start thread" });
   if (prompt) {
-    await window.getByLabel("New thread prompt").fill(prompt);
+    await window.getByLabel("New chat prompt").fill(prompt);
   }
   await expect(startButton).toBeEnabled({ timeout: 15_000 });
   await startButton.click();
@@ -1994,6 +1992,27 @@ export async function startThreadViaIpc(
   await expect(window.getByTestId("composer")).toBeVisible({ timeout: 15_000 });
 }
 
+/** Opens the Customizations page from the sidebar; it lands on the Skills tab. */
+export async function openSkillsPage(window: Page): Promise<void> {
+  await window.getByTestId("sidebar-customize").click();
+  await expect(window.getByTestId("skills-surface")).toBeVisible();
+}
+
+/** Opens the Customizations page from the sidebar, then switches to its Extensions tab. */
+export async function openExtensionsPage(window: Page): Promise<void> {
+  await window.getByTestId("sidebar-customize").click();
+  await window.getByRole("tab", { name: /Extensions/ }).click();
+  await expect(window.getByTestId("extensions-surface")).toBeVisible();
+}
+
+/** Leaves the Customizations page for the Conversations view; the sidebar is already on screen. */
+export async function closeCustomizePage(window: Page): Promise<void> {
+  await window.getByRole("button", { name: "Conversations", exact: true }).click();
+  await expect(window.getByTestId("sidebar-customize")).not.toHaveClass(
+    /sidebar__nav-item--active/,
+  );
+}
+
 export async function createNamedThread(
   window: Page,
   title: string,
@@ -2051,7 +2070,7 @@ export async function chooseThreadGrouping(
   window: Page,
   grouping: "time" | "workspace",
 ): Promise<void> {
-  const label = grouping === "time" ? "Time" : "Workspace";
+  const label = grouping === "time" ? "Time" : "Projects";
   await window.getByRole("button", { name: "Customize Sidebar" }).click();
   await window.getByRole("menuitem", { name: "Grouping" }).click();
   await window.getByRole("menuitemradio", { name: label, exact: true }).click();
@@ -2062,7 +2081,7 @@ export async function expectThreadGrouping(
   window: Page,
   grouping: "time" | "workspace",
 ): Promise<void> {
-  const label = grouping === "time" ? "Time" : "Workspace";
+  const label = grouping === "time" ? "Time" : "Projects";
   await window.getByRole("button", { name: "Customize Sidebar" }).click();
   await window.getByRole("menuitem", { name: "Grouping" }).click();
   await expect(window.getByRole("menuitemradio", { name: label, exact: true })).toHaveAttribute(

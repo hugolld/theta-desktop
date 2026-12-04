@@ -35,21 +35,19 @@ test("Back to app lines up with New thread below the window buttons", async ({},
   try {
     const window = await harness.firstWindow();
     await expect(window.locator(".sidebar__new")).toBeVisible();
-    const newThread = await layoutOf(window, ".sidebar__new", "New thread");
+    const newThread = await layoutOf(window, ".sidebar__new", "New chat");
     await window.screenshot({ path: testInfo.outputPath("threads.png") });
 
-    for (const view of ["Settings", "Skills", "Extensions"] as const) {
-      await window.getByRole("button", { name: view, exact: true }).click();
-      const back = window.getByRole("button", { name: "Back to app", exact: true });
-      await expect(back).toBeVisible();
-      await window.screenshot({ path: testInfo.outputPath(`${view.toLowerCase()}.png`) });
-      const backToApp = await layoutOf(window, ".secondary-surface__back", "Back to app");
-      expect.soft(backToApp.top, `${view} top`).toBeCloseTo(newThread.top, 0);
-      expect.soft(backToApp.height, `${view} height`).toBeCloseTo(newThread.height, 0);
-      expect.soft(backToApp.labelCenter, `${view} label`).toBeCloseTo(newThread.labelCenter, 0);
-      await back.click();
-      await expect(window.locator(".sidebar__new")).toBeVisible();
-    }
+    await window.getByRole("button", { name: "Settings", exact: true }).click();
+    const back = window.getByRole("button", { name: "Back to app", exact: true });
+    await expect(back).toBeVisible();
+    await window.screenshot({ path: testInfo.outputPath("settings.png") });
+    const backToApp = await layoutOf(window, ".secondary-surface__back", "Back to app");
+    expect.soft(backToApp.top, "Settings top").toBeCloseTo(newThread.top, 0);
+    expect.soft(backToApp.height, "Settings height").toBeCloseTo(newThread.height, 0);
+    expect.soft(backToApp.labelCenter, "Settings label").toBeCloseTo(newThread.labelCenter, 0);
+    await back.click();
+    await expect(window.locator(".sidebar__new")).toBeVisible();
   } finally {
     await harness.close();
   }

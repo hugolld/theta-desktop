@@ -42,7 +42,6 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
   CustomizeSidebarIcon,
-  ExtensionIcon,
   FolderIcon,
   PinIcon,
   PlusIcon,
@@ -50,6 +49,7 @@ import {
   SettingsIcon,
   SkillIcon,
   ClockIcon,
+  UserIcon,
   WorktreeIcon,
 } from "../../ui/icons";
 import {
@@ -100,8 +100,8 @@ interface SidebarProps {
   ) => Promise<DesktopAppState>;
   readonly onNewThread: (workspaceId?: string) => void;
   readonly onSetActiveView: (view: AppView) => void;
-  readonly onOpenSkills: (workspaceId?: string) => void;
-  readonly onOpenExtensions: (workspaceId?: string) => void;
+  /** Opens the Customizations page (Skills and Extensions tabs). */
+  readonly onOpenCustomize: (workspaceId?: string) => void;
   readonly onOpenSettings: (workspaceId?: string) => void;
   readonly onArchiveSession: (target: { workspaceId: string; sessionId: string }) => void;
   readonly onSelectSession: (target: { workspaceId: string; sessionId: string }) => void;
@@ -156,8 +156,7 @@ export function Sidebar(props: SidebarProps) {
     updateSnapshot,
     onNewThread,
     onSetActiveView,
-    onOpenSkills,
-    onOpenExtensions,
+    onOpenCustomize,
     onOpenSettings,
     onArchiveSession,
     onSelectSession,
@@ -465,7 +464,7 @@ export function Sidebar(props: SidebarProps) {
           onClick={() => onNewThread()}
         >
           <PlusIcon />
-          <span>New thread</span>
+          <span>New chat</span>
         </button>
 
         <div className="sidebar__nav">
@@ -475,7 +474,7 @@ export function Sidebar(props: SidebarProps) {
             onClick={() => onSetActiveView("threads")}
           >
             <FolderIcon />
-            <span>Threads</span>
+            <span>Conversations</span>
           </button>
           <button
             className={`sidebar__nav-item ${activeView === "scheduled" ? "sidebar__nav-item--active" : ""}`}
@@ -484,44 +483,25 @@ export function Sidebar(props: SidebarProps) {
             onClick={() => onSetActiveView("scheduled")}
           >
             <ClockIcon />
-            <span>Scheduled</span>
+            <span>Automations</span>
           </button>
           <button
-            className="sidebar__nav-item"
+            className={`sidebar__nav-item ${activeView === "skills" || activeView === "extensions" ? "sidebar__nav-item--active" : ""}`}
             type="button"
+            data-testid="sidebar-customize"
             onClick={() =>
-              onOpenSkills(selectedWorkspace?.rootWorkspaceId ?? selectedWorkspace?.id)
+              onOpenCustomize(selectedWorkspace?.rootWorkspaceId ?? selectedWorkspace?.id)
             }
           >
             <SkillIcon />
-            <span>Skills</span>
-          </button>
-          <button
-            className="sidebar__nav-item"
-            type="button"
-            onClick={() =>
-              onOpenExtensions(selectedWorkspace?.rootWorkspaceId ?? selectedWorkspace?.id)
-            }
-          >
-            <ExtensionIcon />
-            <span>Extensions</span>
-          </button>
-          <button
-            className="sidebar__nav-item"
-            type="button"
-            onClick={() =>
-              onOpenSettings(selectedWorkspace?.rootWorkspaceId ?? selectedWorkspace?.id)
-            }
-          >
-            <SettingsIcon />
-            <span>Settings</span>
+            <span>Customizations</span>
           </button>
         </div>
       </div>
 
       <div className="sidebar__section">
         <div className="section__head">
-          <span>Threads</span>
+          <span>Projects</span>
           <div className="section__tools">
             <ThreadGroupingControl
               grouping={threadGrouping}
@@ -534,7 +514,7 @@ export function Sidebar(props: SidebarProps) {
               }}
             />
             <button
-              aria-label="Open folder"
+              aria-label="Open project"
               className="icon-button"
               type="button"
               onClick={() => {
@@ -552,8 +532,8 @@ export function Sidebar(props: SidebarProps) {
 
         {visibleWorkspaces.length === 0 ? (
           <div className="empty-state" data-testid="empty-state">
-            <h2>No folders yet</h2>
-            <p>Open a project folder to start building a workspace and session list.</p>
+            <h2>No projects yet</h2>
+            <p>Open a project to start a conversation list.</p>
             <button
               className="button button--primary"
               type="button"
@@ -565,7 +545,7 @@ export function Sidebar(props: SidebarProps) {
                 );
               }}
             >
-              Open first folder
+              Open first project
             </button>
           </div>
         ) : (
@@ -731,6 +711,27 @@ export function Sidebar(props: SidebarProps) {
           </DndContext>
         )}
       </div>
+
+      <div className="sidebar__footer">
+        {/* Account placeholder until sign-in exists; intentionally not interactive. */}
+        <div className="sidebar__account" data-testid="sidebar-account">
+          <span className="sidebar__account-avatar" aria-hidden="true">
+            <UserIcon />
+          </span>
+          <span className="sidebar__account-name">Account</span>
+        </div>
+        <button
+          aria-label="Settings"
+          className="icon-button sidebar__settings"
+          title="Settings"
+          type="button"
+          onClick={() =>
+            onOpenSettings(selectedWorkspace?.rootWorkspaceId ?? selectedWorkspace?.id)
+          }
+        >
+          <SettingsIcon />
+        </button>
+      </div>
     </aside>
   );
 }
@@ -861,9 +862,9 @@ function WorkspaceFolderContent(
         <span className="workspace-row__actions">
           {onNewThread ? (
             <button
-              aria-label={`New thread in ${workspace.name}`}
+              aria-label={`New chat in ${workspace.name}`}
               className="icon-button workspace-row__action-button"
-              title="New thread"
+              title="New chat"
               type="button"
               onClick={() => {
                 // The new thread lands in this folder, so open it to keep the row in view.
@@ -881,7 +882,7 @@ function WorkspaceFolderContent(
             ref={wsMenu.workspaceMenuId === workspace.id ? wsMenu.workspaceMenuWrapRef : undefined}
           >
             <button
-              aria-label={`Workspace actions for ${workspace.name}`}
+              aria-label={`Project actions for ${workspace.name}`}
               aria-haspopup="menu"
               className="icon-button workspace-row__menu-button"
               aria-expanded={wsMenu.workspaceMenuId === workspace.id}
@@ -907,7 +908,7 @@ function WorkspaceFolderContent(
                     })
                   }
                 >
-                  Open folder
+                  Open project
                 </button>
                 {linkedWorktree ? (
                   <button
@@ -1338,7 +1339,7 @@ function ThreadGroupingControl({
                   {(
                     [
                       ["time", "Time"],
-                      ["workspace", "Workspace"],
+                      ["workspace", "Projects"],
                     ] as const
                   ).map(([value, label]) => (
                     <button

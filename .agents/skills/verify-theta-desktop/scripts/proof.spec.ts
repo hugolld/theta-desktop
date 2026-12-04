@@ -92,14 +92,14 @@ test("visible app navigation and settings persistence without test hooks", async
         await toggle.click();
         await expect(toggle).toBeChecked({ checked: !original });
         await page.getByRole("button", { name: "Back to app", exact: true }).click();
-        await page.getByRole("button", { name: "Skills", exact: true }).click();
+        await page.getByTestId("sidebar-customize").click();
         await expect(page.getByTestId("skills-surface")).toBeVisible();
         await page.screenshot({ path: join(evidence, "surface-skills.png") });
         await page.waitForTimeout(600);
-        await page.getByRole("button", { name: "Back to app", exact: true }).click();
+        await page.getByRole("button", { name: "Conversations", exact: true }).click();
         await page
           .getByRole("complementary")
-          .getByRole("button", { name: "New thread", exact: true })
+          .getByRole("button", { name: "New chat", exact: true })
           .click();
         await expect(page.getByTestId("new-thread-composer")).toBeVisible();
         await page.getByTestId("new-thread-composer").fill("Visible verification draft");

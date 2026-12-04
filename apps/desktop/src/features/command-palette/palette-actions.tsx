@@ -77,7 +77,7 @@ export function buildPaletteActions(context: PaletteActionContext): readonly Pal
   if (context.hasWorkspace) {
     actions.push({
       id: "new-thread",
-      title: "New thread",
+      title: "New chat",
       icon: <PlusIcon />,
       hint: formatShortcut(platform, "N"),
       run: context.newThread,
@@ -85,7 +85,7 @@ export function buildPaletteActions(context: PaletteActionContext): readonly Pal
   }
   actions.push({
     id: "open-folder",
-    title: "Open folder…",
+    title: "Open project…",
     icon: <FolderIcon />,
     run: context.openFolder,
   });

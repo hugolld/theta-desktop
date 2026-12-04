@@ -21,6 +21,20 @@ export function PlusIcon() {
   );
 }
 
+export function UserIcon() {
+  return (
+    <Icon>
+      <circle cx="10" cy="7.4" r="2.9" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="M4.6 16.2c.9-2.5 2.9-3.9 5.4-3.9s4.5 1.4 5.4 3.9"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeWidth="1.4"
+      />
+    </Icon>
+  );
+}
+
 export function TerminalIcon() {
   return (
     <Icon>
@@ -173,23 +187,19 @@ export function ArrowUpIcon() {
   );
 }
 
-export function PiLogoMark() {
+/** Theta mark, drawn to match `resources/icon.png` (cream θ on a dark gradient). */
+export function ThetaLogoMark() {
   return (
     <svg aria-hidden="true" viewBox="0 0 64 64" fill="none">
-      <rect width="64" height="64" rx="18" fill="#1f2638" />
-      <text
-        x="50%"
-        y="54%"
-        textAnchor="middle"
-        dominantBaseline="middle"
-        fontFamily="SF Pro Display, SF Pro Text, ui-sans-serif, system-ui, sans-serif"
-        fontSize="34"
-        fontStyle="italic"
-        fontWeight="700"
-        fill="#ffffff"
-      >
-        π
-      </text>
+      <defs>
+        <linearGradient id="theta-logo-background" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#2a2540" />
+          <stop offset="1" stopColor="#14111f" />
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="14" fill="url(#theta-logo-background)" />
+      <ellipse cx="32" cy="32" rx="12.5" ry="20" stroke="#f3efe4" strokeWidth="3.6" />
+      <line x1="19.5" y1="32" x2="44.5" y2="32" stroke="#f3efe4" strokeWidth="3.4" />
     </svg>
   );
 }

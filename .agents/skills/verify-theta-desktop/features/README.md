@@ -21,7 +21,7 @@ Record exact feature/entry point, command, result and evidence directory. `compl
 | Core       | [Conversations](conversations.md)               | Default real-provider proof: send, streaming, completion, tool, stop                                         |
 | Core       | [Thread continuity](thread-continuity.md)       | Default proof: switch while running, isolation, background completion, drafts, restart, archive/restore      |
 | Next       | [Queued follow-ups and steering](follow-ups.md) | `--maintenance`: visible Enter-queue and modified-Enter steer with real auth                                 |
-| Next       | [Folders and threads](navigation.md)            | `--maintenance`: New thread until Show more Today, and pin/unpin while a run is going                        |
+| Next       | [Folders and threads](navigation.md)            | `--maintenance`: New chat until Show more Today, and pin/unpin while a run is going                          |
 | Next       | [Archive and restore](archive.md)               | Default proof on a real conversation; core spec adds hover/group checks                                      |
 | Supporting | [Settings](settings.md)                         | `--smoke`: visible navigation and preference restart                                                         |
 | Supporting | [Skills](skills.md)                             | `--smoke` covers opening; `--maintenance` covers Try and aliases                                             |
@@ -37,7 +37,7 @@ These user-facing surfaces have no feature file and no `prove.sh` checkpoint yet
 
 - Open in editor split button beside the sidebar toggle, `apps/desktop/src/features/threads/open-in-editor-button.tsx`; core `open-in-editor.spec.ts`. Main detects installed editors per host, so the spec asserts the menu shape and the IPC rejection path rather than a fixed editor list.
 - Side panel tabs on Control+1–9 (macOS) or Alt+1–9 elsewhere, `apps/desktop/src/features/workbench/side-panel-tab-hints.ts`; core `side-panel-tab-shortcuts.spec.ts`.
-- New side panel tab on Cmd/Ctrl+T, which opens the "Open a tool" picker (inside the terminal it opens a new shell instead), `apps/desktop/src/features/workbench/workbench.tsx`; core `workbench-tabs.spec.ts`.
+- New side panel tab on Cmd/Ctrl+T, which opens the tool picker (a centered grid of cards: Files, Review, Terminal, then extension views; two columns at the narrowest width; inside the terminal the shortcut opens a new shell instead), `apps/desktop/src/features/workbench/workbench.tsx`; core `workbench-tabs.spec.ts`. The Expand side panel button (`workbench-expand`) lets the panel fill the main area and hides the thread until Restore, another thread, or hiding the panel.
 - Messages an agent in another project sends to a thread ("From project <name>" on the user bubble and the queued row), `apps/desktop/contracts/thread-message.ts`; core `cross-project-thread-messages.spec.ts` checks the bubble only.
 - Context ring beside the model picker, `apps/desktop/src/features/conversation/context-meter.tsx`.
 - Changes card after a turn that edited files, `apps/desktop/src/features/conversation/turn-changes-card.tsx`; core `turn-changes-card.spec.ts`.
@@ -47,7 +47,7 @@ These user-facing surfaces have no feature file and no `prove.sh` checkpoint yet
 - Extension cards in the transcript and their buttons, `apps/desktop/src/features/conversation/extension-card.tsx`; core `extension-cards.spec.ts`, `extension-card-actions.spec.ts`.
 - Pinned extension cards above the composer (Expand/Collapse, Hide), `apps/desktop/src/features/extensions/pinned-cards.tsx`; core `extension-pinned-cards.spec.ts`.
 - Extension views opening links and threads, `apps/desktop/electron/extensions/extension-view-actions.ts`; core `extension-view-links.spec.ts`. The GitHub, Usage and Trace examples under `examples/desktop-extensions/` have core `extension-github-view`, `extension-usage-view` and `extension-trace-view` specs.
-- Extension flags chosen per thread on New thread, `apps/desktop/src/features/threads/extension-flags-selector.tsx`; core `extension-flags.spec.ts`.
+- Extension flags chosen per thread on New chat, `apps/desktop/src/features/threads/extension-flags-selector.tsx`; core `extension-flags.spec.ts`.
 - Changing model or thinking level from the composer footer keeps the typed prompt and attachments; picking from `/model` or `/thinking` clears only the command text and keeps attachments, `apps/desktop/electron/conversation/app-store-composer.ts` and `apps/desktop/src/features/conversation/hooks/use-slash-menu.tsx`; core `model-change-keeps-draft.spec.ts` (footer pickers and `/model`; `/thinking` not driven).
 - Side panel width handle ("Side panel width"), `apps/desktop/src/features/workbench/workbench-resize-handle.tsx`; core `workbench-tabs.spec.ts`.
 - Find in thread on Cmd/Ctrl+F (also in Cmd-K), `apps/desktop/src/app/use-desktop-commands.ts`; core `timeline-viewport.spec.ts` (shortcut open/close and match highlight; the Cmd-K entry is not driven).

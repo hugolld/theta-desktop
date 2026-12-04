@@ -123,9 +123,9 @@ test("maintenance: skills, pin, thread list, worktree, queued follow-ups", async
   const startThread = async (prompt: string) => {
     await page
       .getByRole("complementary")
-      .getByRole("button", { name: "New thread", exact: true })
+      .getByRole("button", { name: "New chat", exact: true })
       .click();
-    await page.getByLabel("New thread prompt", { exact: true }).fill(prompt);
+    await page.getByLabel("New chat prompt", { exact: true }).fill(prompt);
     await page.getByRole("button", { name: "Start thread", exact: true }).click();
     await expect(page.getByTestId("send")).toHaveAttribute("aria-label", "Stop run", {
       timeout: 30_000,
@@ -134,7 +134,7 @@ test("maintenance: skills, pin, thread list, worktree, queued follow-ups", async
   const assistant = () => page.locator(".timeline-item--assistant .message__content");
   try {
     await launch([workspace]);
-    await test.step("Start a thread from New thread and pin it while it runs", async () => {
+    await test.step("Start a thread from New chat and pin it while it runs", async () => {
       await startThread("Reply with exactly PIN_THREAD. Do not use tools.");
       const runningRow = page.locator(".session-row--active");
       await expect(runningRow).toHaveAttribute("data-sidebar-indicator", "running");
@@ -148,7 +148,7 @@ test("maintenance: skills, pin, thread list, worktree, queued follow-ups", async
       await checkpoint("navigation-pin");
     });
     await test.step("Browse a workspace skill and insert it with Try", async () => {
-      await page.getByRole("button", { name: "Skills", exact: true }).click();
+      await page.getByTestId("sidebar-customize").click();
       await expect(page.getByTestId("skills-surface")).toBeVisible();
       await expect(page.getByTestId("skills-list")).toContainText("Demo Skill");
       await page.getByRole("button", { name: /Demo Skill/i }).click();
@@ -170,7 +170,7 @@ test("maintenance: skills, pin, thread list, worktree, queued follow-ups", async
       await composer.fill("");
       await checkpoint("skills-alias");
     });
-    await test.step("Create threads from New thread until Today shows Show more", async () => {
+    await test.step("Create threads from New chat until Today shows Show more", async () => {
       const showMore = page.getByRole("button", { name: "Show more Today" });
       for (let index = 2; index <= 6; index += 1) {
         if (await showMore.isVisible()) break;
@@ -192,9 +192,9 @@ test("maintenance: skills, pin, thread list, worktree, queued follow-ups", async
       // Time grouping hides a folder row once that folder has threads.
       await page.getByRole("button", { name: "Customize Sidebar" }).click();
       await page.getByRole("menuitem", { name: "Grouping" }).click();
-      await page.getByRole("menuitemradio", { name: "Workspace", exact: true }).click();
+      await page.getByRole("menuitemradio", { name: "Projects", exact: true }).click();
       const workspaceActions = page.getByRole("button", {
-        name: `Workspace actions for ${rootName}`,
+        name: `Project actions for ${rootName}`,
       });
       await expect(workspaceActions).toBeVisible();
       await workspaceActions.click();

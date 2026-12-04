@@ -4,7 +4,7 @@ The primary product flow is to send a prompt, watch an assistant response grow, 
 
 ## Sub-features
 
-- `conversation-send`: create a real thread by filling New thread prompt and clicking Start thread.
+- `conversation-send`: create a real thread by filling New chat prompt and clicking Start thread.
 - `conversation-stream`: observe at least two increasing assistant text lengths while the thread shows running.
 - `conversation-complete`: observe the final assistant marker and the running indicator clearing without an error.
 - `conversation-tool`: execute a real tool, inspect its output, and corroborate a file written in the scratch workspace.
@@ -12,7 +12,7 @@ The primary product flow is to send a prompt, watch an assistant response grow, 
 
 ## How to get to it (user POV)
 
-- Sidebar New thread (or Cmd+N / Control+N) → enter a prompt → Start thread.
+- Sidebar New chat (or Cmd+N / Control+N) → enter a prompt → Start thread.
 - Existing thread → composer → Send message (the primary proof uses the button).
 - During a run, an empty composer shows Stop run. Stop also works while the run is still starting (driver test `packages/pi-sdk-driver/test/stop-before-run-start.test.mts` only; no Electron checkpoint). There is no running hint line under the composer. Instead, the last row of the transcript is a shimmering "Working for …" line (`data-testid="timeline-working"`, view-only, not saved) that ticks each second (plain "Working…" until the run start time is known; no shimmer under reduced motion) and goes away when the run completes or is stopped; the thread header also shows "Working for …".
 - Click a tool header to expand/collapse its output (the header is disabled until the call has arguments or output). Images a tool returns show inside its expanded row (core `tool-output-images.spec.ts`). A tool an extension registered shows the extension's own label plus the call's main argument, e.g. "Look up ticket: T-42" (core `extension-tool-labels.spec.ts`).
@@ -22,7 +22,7 @@ The primary product flow is to send a prompt, watch an assistant response grow, 
 
 Preconditions: a built app, an explicitly selected working provider/model, and the real-auth environment described in the parent skill. Run `scripts/prove.sh` from the skill directory path shown there; conversation proof is the default.
 
-- **Send:** the recipe clicks New thread, fills `getByLabel('New thread prompt')`, then clicks Start thread. Require a real sidebar session ID and Stop run. No session creation IPC or injected events are allowed.
+- **Send:** the recipe clicks New chat, fills `getByLabel('New chat prompt')`, then clicks Start thread. Require a real sidebar session ID and Stop run. No session creation IPC or injected events are allowed.
 - **Stream:** sample `.timeline-item--assistant .message__content` while the active row has `data-sidebar-indicator="running"`. Retain timestamped lengths in `stream-samples.json` and a partial screenshot. Looking for text in the entire transcript can falsely match the user's prompt; assertions must target assistant messages.
 - **Complete:** require `ALPHA_DONE` in the assistant response and a cleared running indicator. Failed/auth-error states are failures, not completion.
 - **Tool:** Bravo runs a short shell command in the scratch folder to write `verification-tool.txt`. Check `BRAVO_TOOL_OK` in both the file and the expanded `.timeline-tool__body`, then collapse the header.

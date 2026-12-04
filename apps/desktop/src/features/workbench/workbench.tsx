@@ -6,7 +6,14 @@ import {
 } from "../../../contracts/ipc";
 import { toolRefId, type TaskWorkbenchTemplate, type ToolRef } from "../../../contracts/workbench";
 import type { DesktopExtensionViewInfo } from "../../../contracts/extension-views";
-import { CloseIcon, ExtensionIcon, PlusIcon, SidePanelIcon } from "../../ui/icons";
+import {
+  CloseIcon,
+  ExtensionIcon,
+  MaximizeIcon,
+  MinimizeIcon,
+  PlusIcon,
+  SidePanelIcon,
+} from "../../ui/icons";
 import { BUILTIN_TOOL_ENTRIES, BUILTIN_TOOLS } from "./builtin-tools";
 import { WorkbenchResizeHandle } from "./workbench-resize-handle";
 import { activeWorkbenchTool } from "./workbench-state";
@@ -18,6 +25,8 @@ interface WorkbenchProps {
   readonly tabHintsVisible: boolean;
   readonly onResize: (width: number) => void;
   readonly onTogglePanel: () => void;
+  /** Whether the panel fills the main area, hiding the conversation beside it. */
+  readonly expansion: { readonly expanded: boolean; readonly toggle: () => void };
   readonly onOpenTool: (tool: ToolRef) => void;
   readonly onActivateTool: (toolId: string) => void;
   readonly onCloseTool: (toolId: string) => void;
@@ -48,6 +57,7 @@ export function Workbench({
   tabHintsVisible,
   onResize,
   onTogglePanel,
+  expansion,
   onOpenTool,
   onActivateTool,
   onCloseTool,
@@ -210,18 +220,31 @@ export function Workbench({
         >
           <PlusIcon />
         </button>
-        <button
-          aria-label="Toggle side panel"
-          aria-pressed="true"
-          aria-controls="task-workbench"
-          data-testid="toggle-side-panel"
-          className="workbench__add icon-button"
-          onClick={onTogglePanel}
-          title="Hide side panel"
-          type="button"
-        >
-          <SidePanelIcon />
-        </button>
+        <div className="workbench__tabbar-end">
+          <button
+            aria-label={expansion.expanded ? "Restore side panel" : "Expand side panel"}
+            aria-pressed={expansion.expanded}
+            className="workbench__add icon-button"
+            data-testid="workbench-expand"
+            onClick={expansion.toggle}
+            title={expansion.expanded ? "Restore side panel" : "Expand side panel"}
+            type="button"
+          >
+            {expansion.expanded ? <MinimizeIcon /> : <MaximizeIcon />}
+          </button>
+          <button
+            aria-label="Toggle side panel"
+            aria-pressed="true"
+            aria-controls="task-workbench"
+            data-testid="toggle-side-panel"
+            className="workbench__add icon-button"
+            onClick={onTogglePanel}
+            title="Hide side panel"
+            type="button"
+          >
+            <SidePanelIcon />
+          </button>
+        </div>
       </div>
       {error ? (
         <div className="workbench__error" role="status">
@@ -247,79 +270,91 @@ export function Workbench({
           </p>
         ) : view.selection.kind === "chooser" ? (
           <div className="workbench__chooser" data-testid="workbench-chooser">
-            <h2>Open a tool</h2>
-            <p>Keep the tools you need alongside your conversation.</p>
-            {BUILTIN_TOOL_ENTRIES.map(({ kind, label, description, Icon, shortcutKey }) => (
-              <button
-                aria-keyshortcuts={
-                  shortcutKey
-                    ? `${platform === "darwin" ? "Meta" : "Control"}+${shortcutKey}`
-                    : undefined
-                }
-                aria-label={label}
-                className="workbench__choice"
-                key={kind}
-                onClick={() => onOpenTool({ kind })}
-                type="button"
-              >
-                <span className="workbench__choice-icon">
-                  <Icon />
-                </span>
-                <span className="workbench__choice-copy">
-                  <strong>{label}</strong>
-                  <span>{description}</span>
-                </span>
-                {shortcutKey ? (
-                  <kbd className="workbench__choice-shortcut">
-                    {formatShortcut(platform, shortcutKey)}
-                  </kbd>
-                ) : null}
-              </button>
-            ))}
-            <h3 className="workbench__extension-heading">Extension views</h3>
-            {extensionViewsLoading ? <p role="status">Loading extension views…</p> : null}
-            {extensionViewsError ? (
-              <div role="status">
-                <p>{extensionViewsError}</p>
-                {onReloadExtensionViews ? (
-                  <button className="button" type="button" onClick={onReloadExtensionViews}>
-                    Refresh views
+            <h2 className="sr-only">Open a tool</h2>
+            <div className="workbench__chooser-body">
+              <div className="workbench__grid">
+                {BUILTIN_TOOL_ENTRIES.map(({ kind, label, description, Icon, shortcutKey }) => (
+                  <button
+                    aria-keyshortcuts={
+                      shortcutKey
+                        ? `${platform === "darwin" ? "Meta" : "Control"}+${shortcutKey}`
+                        : undefined
+                    }
+                    aria-label={label}
+                    className="workbench__choice"
+                    key={kind}
+                    onClick={() => onOpenTool({ kind })}
+                    title={description}
+                    type="button"
+                  >
+                    <span className="workbench__choice-icon">
+                      <Icon />
+                    </span>
+                    <span className="workbench__choice-label">{label}</span>
+                    {shortcutKey ? (
+                      <kbd className="workbench__choice-shortcut">
+                        {formatShortcut(platform, shortcutKey)}
+                      </kbd>
+                    ) : null}
                   </button>
-                ) : null}
+                ))}
+                {extensionViews.map((extension) => (
+                  <button
+                    aria-label={extension.title}
+                    className="workbench__choice"
+                    data-state={extension.state === "error" ? "error" : undefined}
+                    key={toolRefId({
+                      kind: "extension",
+                      extensionId: extension.extensionId,
+                      viewId: extension.id,
+                    })}
+                    onClick={() =>
+                      onOpenTool({
+                        kind: "extension",
+                        extensionId: extension.extensionId,
+                        viewId: extension.id,
+                      })
+                    }
+                    title={
+                      extension.state === "error"
+                        ? (extension.error ?? "View unavailable")
+                        : extension.title
+                    }
+                    type="button"
+                  >
+                    <span className="workbench__choice-icon">
+                      <ExtensionIcon />
+                    </span>
+                    <span className="workbench__choice-label">{extension.title}</span>
+                    {extension.state === "error" ? (
+                      <span className="workbench__choice-note">
+                        {extension.error ?? "View unavailable"}
+                      </span>
+                    ) : null}
+                  </button>
+                ))}
               </div>
-            ) : null}
-            {extensionViews.map((extension) => (
-              <button
-                aria-label={extension.title}
-                className="workbench__choice"
-                key={toolRefId({
-                  kind: "extension",
-                  extensionId: extension.extensionId,
-                  viewId: extension.id,
-                })}
-                onClick={() =>
-                  onOpenTool({
-                    kind: "extension",
-                    extensionId: extension.extensionId,
-                    viewId: extension.id,
-                  })
-                }
-                type="button"
-              >
-                <span className="workbench__choice-icon">
-                  <ExtensionIcon />
-                </span>
-                <span className="workbench__choice-copy">
-                  <strong>{extension.title}</strong>
-                  {extension.state === "error" ? (
-                    <span>{extension.error ?? "View unavailable"}</span>
+              {extensionViewsLoading ? (
+                <p className="workbench__chooser-status" role="status">
+                  Loading extension views…
+                </p>
+              ) : null}
+              {extensionViewsError ? (
+                <div className="workbench__chooser-status" role="status">
+                  <p>{extensionViewsError}</p>
+                  {onReloadExtensionViews ? (
+                    <button className="button" type="button" onClick={onReloadExtensionViews}>
+                      Refresh views
+                    </button>
                   ) : null}
-                </span>
-              </button>
-            ))}
-            {!extensionViewsLoading && !extensionViewsError && extensionViews.length === 0 ? (
-              <p>Installed extensions can provide additional views here.</p>
-            ) : null}
+                </div>
+              ) : null}
+              {!extensionViewsLoading && !extensionViewsError && extensionViews.length === 0 ? (
+                <p className="workbench__chooser-status">
+                  Installed extensions can provide additional views here.
+                </p>
+              ) : null}
+            </div>
           </div>
         ) : activeTool?.kind === "extension" && activeExtension?.state !== "ready" ? (
           <div className="workbench__unavailable" role="status">
