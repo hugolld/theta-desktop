@@ -1,7 +1,7 @@
 {
   "name": "@theta-desktop/desktop",
   "private": true,
-  "version": "2.0.0",
+  "version": "0.0.1",
   "author": "Matthew Lam",
   "license": "MIT",
   "description": "Codex-style desktop shell for pi",
