@@ -36,3 +36,6 @@ index.html
 
 # Local verification evidence (verify-theta-desktop runs, proof workspaces)
 /.artifacts/
+
+# Web-scrape cache from the firecrawl plugin
+.firecrawl/
