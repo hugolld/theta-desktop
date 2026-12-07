@@ -1,4 +1,4 @@
-import { readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { isBuiltin } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -257,15 +257,82 @@ export function checkRendererBoundary(root) {
   return { failures, checkedFiles: visited.size };
 }
 
+// Preload exposure allowlist: every `contextBridge.exposeInMainWorld` key the
+// preload layer may create. Derived from the current preload sources —
+// `thetaApp` is the desktop API bridge in apps/desktop/electron/preload.ts and
+// `__piDevReloadHost` is the dev-reload probe exposure, gated on
+// THETA_APP_DEV_RELOAD_MARKERS=1. A new exposure needs an explicit edit here,
+// so broad Node exposure cannot reach the renderer unnoticed.
+const allowedPreloadExposureKeys = new Set(["thetaApp", "__piDevReloadHost"]);
+
+/**
+ * Audit every `exposeInMainWorld` call under apps/desktop/electron. Any call
+ * whose key is not a literal in the allowlist above fails the check.
+ */
+export function auditPreloadExposures(root) {
+  const hostDirectory = path.join(root, "apps/desktop/electron");
+  const failures = [];
+  const exposures = [];
+  if (!existsSync(hostDirectory)) return { failures, exposures };
+  const pending = [hostDirectory];
+  while (pending.length) {
+    const directory = pending.pop();
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        pending.push(path.join(directory, entry.name));
+        continue;
+      }
+      if (!entry.isFile() || !/\.[cm]?tsx?$/.test(entry.name)) continue;
+      const file = path.join(directory, entry.name);
+      const source = ts.createSourceFile(
+        file,
+        readFileSync(file, "utf8"),
+        ts.ScriptTarget.Latest,
+        true,
+      );
+      const walk = (node) => {
+        if (
+          ts.isCallExpression(node) &&
+          ts.isPropertyAccessExpression(node.expression) &&
+          node.expression.name.text === "exposeInMainWorld"
+        ) {
+          const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
+          const where = `${path.relative(root, file).split(path.sep).join("/")}:${line + 1}`;
+          const keyArgument = node.arguments[0];
+          if (!keyArgument || !ts.isStringLiteralLike(keyArgument)) {
+            failures.push(
+              `${where}: preload exposure key cannot be audited; use a string literal listed in allowedPreloadExposureKeys.`,
+            );
+          } else {
+            const key = keyArgument.text;
+            exposures.push(key);
+            if (!allowedPreloadExposureKeys.has(key)) {
+              failures.push(
+                `${where}: preload exposes '${key}', which is not in the preload exposure allowlist (allowedPreloadExposureKeys).`,
+              );
+            }
+          }
+        }
+        ts.forEachChild(node, walk);
+      };
+      walk(source);
+    }
+  }
+  return { failures, exposures };
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL("../", import.meta.url));
   const result = checkRendererBoundary(root);
-  if (result.failures.length) {
-    console.error(result.failures.join("\n"));
+  const audit = auditPreloadExposures(root);
+  const failures = [...result.failures, ...audit.failures];
+  if (failures.length) {
+    console.error(failures.join("\n"));
     process.exitCode = 1;
   } else {
     console.log(
-      `Renderer boundary passed (${result.checkedFiles} first-party runtime source files).`,
+      `Renderer boundary passed (${result.checkedFiles} first-party runtime source files, ` +
+        `${audit.exposures.length} preload exposures: ${[...new Set(audit.exposures)].join(", ")}).`,
     );
   }
 }
