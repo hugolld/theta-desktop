@@ -2,8 +2,6 @@
 
 In dev builds, opening the renderer URL (`http://localhost:5173` by default) in a plain browser tab installs a fixture-backed mock of the `window.thetaApp` bridge, so the real interface renders with fixture workspaces, transcripts and a scripted streaming turn. It exists for UI iteration (layout, styling, spacing, visuals) in an agent's browser — for example Cursor's browser with Annotate — where no Electron preload exists. It never proves conversation correctness, provider behavior, IPC, or persistence; those stay gated on the real Electron surface per root `AGENTS.md`.
 
-Source: `apps/desktop/src/mock/` (`index.ts` installs, `mock-bridge.ts` implements every `ThetaDesktopApi` method, `fixtures.ts` holds the data). The install is guarded by `import.meta.env.DEV` and `window.thetaApp` presence, so the Electron window in the same dev launch always uses the real bridge, and the production bundle tree-shakes the module out entirely.
-
 ## Sub-features
 
 - `browser-mode-boot`: fixtures render in a plain browser tab (workspaces, sessions, child links, transcript rows of every kind).
@@ -22,7 +20,6 @@ Preconditions: dev server on :5173, plain browser context (UA must not be Electr
 
 - **Doctor:** `window.thetaApp` exists and `ping()` returns `mock-bridge`; `getState()` shows the fixture workspaces; console has no errors beyond the known favicon 404. Check the UA is not Electron — the mock must never install inside Electron.
 - **Scripted turn:** submit through the composer textbox, then poll `getState()` (session `status` running → idle, `revision` climbing) and `getSelectedTranscript()` (last rows become message/tool/message/card). Screenshot the completed turn.
-- **Timing:** the whole scripted turn finishes in roughly 3.5 s, and a Playwright-driven screenshot usually lands after it completes. Observe the streaming window through state JSON, not screenshots; the running tool row is visible in the UI for under a second around the 900 ms mark.
 - **Transcript identity:** rows are replaced, never edited in place. If timeline rows freeze after the first push, the mock (or a future main change) is mutating arrays in place — that is a bug, not a rendering quirk.
 
 ## Gotchas

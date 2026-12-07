@@ -11,9 +11,9 @@ Users can queue another prompt while an agent works or steer the current run. Th
 
 ## How to get to it (user POV)
 
-- While a thread runs, type in its composer and press Enter to queue.
+- While a thread runs, type in its composer and press Enter to queue; clicking the send button with text in the composer also queues. Stop run (empty composer) clears the whole queue.
 - Use Cmd+Enter on macOS (Control+Enter elsewhere) to steer the active run. A steer is added to the transcript at once and never appears in the queue list.
-- Clicking the send button with text in the composer also queues. Each queued item has Steer, Edit and Delete buttons, except that a queued message carrying Add to Chat annotations reads "<text> · N annotations" (or "1 annotation") and has no Edit, as does a message another project's agent sent, which reads "From project <name> · <text>"; its Delete label uses the raw message text, not that preview. Stop run (empty composer) clears the whole queue. Images pasted while a thread runs stay in the composer and show as previews on the queued row.
+- Each queued item has Steer, Edit and Delete buttons, except that a queued message carrying Add to Chat annotations reads "`<text>` · N annotations" and has no Edit, as does a message another project's agent sent, which reads "From project `<name>` · `<text>`"; see [add-to-chat](add-to-chat.md).
 
 ## Driving it with Playwright
 

@@ -2,14 +2,6 @@
 
 The primary product flow is to send a prompt, watch an assistant response grow, and finish or stop the run. A successful settings smoke is not a substitute for this flow.
 
-## Sub-features
-
-- `conversation-send`: create a real thread by filling New chat prompt and clicking Start thread.
-- `conversation-stream`: observe at least two increasing assistant text lengths while the thread shows running.
-- `conversation-complete`: observe the final assistant marker and the running indicator clearing without an error.
-- `conversation-tool`: execute a real tool, inspect its output, and corroborate a file written in the scratch workspace.
-- `conversation-stop`: send a follow-up that starts a bounded shell tool, click Stop run while it is executing, and verify cancellation before its completion file can be written.
-
 ## How to get to it (user POV)
 
 - Sidebar New chat (or Cmd+N / Control+N) → enter a prompt → Start thread.
@@ -35,15 +27,4 @@ Preconditions: a built app, an explicitly selected working provider/model, and t
 - A final answer alone does not prove streaming. Require observed growth while running.
 - The initial scratch folder is a fixture; native folder selection is a separate proof.
 - A run error with a huge unbroken token wraps inside the error banner and the failed-run row, and the banner scrolls past a capped height, so the composer stays on screen (core `timeline-overflow.spec.ts`; no `prove.sh` checkpoint).
-
-## Streaming scroll diagnostic
-
-Run `pnpm --filter @theta-desktop/desktop run test:perf:scroll` for three fixture-backed Electron samples. The existing performance spec seeds 120 long messages, keeps a growing 700-line code row visible, sends 300 assistant-delta/running-status pairs, and applies alternating wheel input until the final token is displayed. It reports frame gaps, long tasks, synthetic wheel-event-to-scroll latency, event/sample counts, stream/input duration, mounted rows, and main-process publication counts. Raw samples are retained in each test's output directory. Set `PERF_LABEL` to identify the checkout.
-
-Use the same workload and machine for comparisons. Publication backpressure changes actual stream duration; report that duration. Wheel timestamps describe synthetic renderer input, not physical trackpad latency. These metrics are diagnostic, not shared-runner CI thresholds. Set `PERF_CPU=1` for a separate profile run; exclude profiled runs from timing comparisons. Core viewport tests remain the correctness gate.
-
-## Typing and small-scroll overlap
-
-The original large-wheel proof missed user-visible jitter and scroll lock. Core `timeline-viewport.spec.ts` now samples the position throughout typing into a fixed-height multiline draft, and overlaps typing/streaming with 4px upward wheel steps. These tests failed on 4b1b6847 (115px typing drift and failure to move upward). Never replace them with only an eventual-position assertion or a single large wheel step.
-
-The real-provider recipe also types into a multiline draft while sending repeated 4px upward inputs. It retains `typing-scroll.json`, verifies upward progress without backward jumps, checks the exact draft, then verifies a stable reading position while more assistant text arrives. This proves synthetic renderer input; native trackpad momentum still requires a manual check.
+- The typing/scroll overlap coverage (core `timeline-viewport.spec.ts`, with the recipe typing into a multiline draft during 4 px upward wheel steps, retaining `typing-scroll.json`) failed on `4b1b6847` with 115 px typing drift; never replace it with only an eventual-position assertion or a single large wheel step. This proves synthetic renderer input; native trackpad momentum still requires a manual check. The `test:perf:scroll` samples are diagnostic, not CI gates.

@@ -19,9 +19,9 @@ description: End-to-end test the Theta Electron desktop app on Windows. Use when
 
 ## Integrated terminal (node-pty / ConPTY) — IMPORTANT gotcha
 
-- The Terminal item in the Open side panel menu is disabled until there is an **active session**: `terminalAvailable={Boolean(selectedSessionKey)}` in `apps/desktop/src/app/App.tsx`.
+- The Terminal entry is a card in the side panel's tool chooser (`data-testid="workbench-chooser"`; Ctrl+J toggles the terminal). The card has no disabled state — the old `terminalAvailable={Boolean(selectedSessionKey)}` gate was removed in the workbench redesign (#144). The workbench, and the terminal panel keyed on the selected session, render only while a session is selected, so create or select a thread before driving the terminal.
 - Creating a session through the live UI requires a **connected provider/model**. Without provider credentials you CANNOT reach the terminal via the GUI ("No models available" blocks send).
-- Workaround that needs no credentials: run a **headless Playwright spec in background test mode**. Use helpers from `apps/desktop/tests/helpers/electron-app.ts`: `launchDesktop(userDataDir, { initialWorkspaces, testMode: "background" })` -> `createNamedThread(window, ...)` -> open Terminal from the Open side panel menu (or press Ctrl+J) -> type a command -> assert `.xterm-rows` text.
+- Workaround that needs no credentials: run a **headless Playwright spec in background test mode**. Use helpers from `apps/desktop/tests/helpers/electron-app.ts`: `launchDesktop(userDataDir, { initialWorkspaces, testMode: "background" })` -> `createNamedThread(window, ...)` -> open Terminal from the tool chooser (`selectSidePanel(window, "Terminal")`, or press Ctrl+J) -> type a command -> assert `.xterm-rows` text.
 - Use a **cross-platform command**: `echo <marker>` works in both `cmd.exe` (Windows default shell via `defaultShellForPlatform()`) and POSIX shells. The existing `tests/core/integrated-terminal.spec.ts` uses `printf`/`pwd`, which do NOT exist in `cmd.exe` — that lane runs on Linux and macOS CI only, so don't expect it to pass as-is on Windows.
 - Run a single spec: `pnpm --filter @theta-desktop/desktop run test:e2e:runner -- apps/desktop/tests/core/<spec>.spec.ts`. Delete any temporary spec you add after the run.
 

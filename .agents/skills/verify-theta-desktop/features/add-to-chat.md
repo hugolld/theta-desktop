@@ -9,17 +9,6 @@ Users select text in a transcript message, attach an optional comment, and send 
 - `annotate-comment`: write, edit or remove the comment on an annotation.
 - `annotate-send`: send the notes ahead of the typed message and see them on the sent message.
 
-## How to get to it (user POV)
-
-- Select text inside one transcript message. A pill appears over the selection with "Copy" (⌘ C, Ctrl C elsewhere) and "Add to Chat" (⌘ L, Ctrl L elsewhere); each shortcut does the same as its button.
-- Copy puts the trimmed quote on the clipboard, shows "Copied" for about a second, and keeps the selection, so Add to Chat still works on it. The ⌘ C shortcut is the normal Edit menu copy of the raw selection, so it can keep whitespace, or row text from a drag that runs past the message, that the button leaves out. A drag past the end of a reply that is still streaming leaves out the "Working for …" line: the Add to Chat quote is only the reply text, though ⌘ C can still pick up button labels such as Fork.
-- A comment box opens (`Annotation comment`, placeholder "Add an optional comment…"). Enter or leaving the box saves; Escape closes without saving the comment (the annotation stays); `Remove annotation` deletes it.
-- Numbered markers in the transcript (`Edit annotation N`) reopen the box.
-- An "N annotations" chip sits above the composer. Hovering or focusing it lists each quote and comment, with `Remove annotation N` buttons.
-- On send, each quote and note goes before the typed message. The sent message shows them as collapsible quotes with notes, and a saved thread reads them back the same way when reopened.
-- A queued message carrying annotations reads "<text> · N annotations" and cannot be edited; see [follow-ups](follow-ups.md).
-- Unsent annotations live in memory only; quitting the app loses them.
-
 ## Driving it with Playwright
 
 Preconditions: isolated profile with a fixture thread that has assistant text. No provider is needed in core.
@@ -31,3 +20,4 @@ Preconditions: isolated profile with a fixture thread that has assistant text. N
 ## Gotchas
 
 - Selection uses the real DOM selection; drive it with mouse drags or a selection range, not by typing into the transcript.
+- Unsent annotations live in memory only; quitting the app loses them.
