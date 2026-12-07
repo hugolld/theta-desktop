@@ -1,6 +1,6 @@
 # NOTICE — two-tier licensing in this fork
 
-`theta-desktop` is the Theta campaign's desktop scientist surface: a fork of
+`theta-desktop` is the Theta campaign's Agentic Research Environment: a fork of
 [pi-gui](https://github.com/minghinmatthewlam/pi-gui) (Matthew Lam), created 2026-11-22.
 
 The repository carries two license tiers:

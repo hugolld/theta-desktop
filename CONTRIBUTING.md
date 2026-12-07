@@ -1,8 +1,8 @@
 # Contributing to theta-desktop
 
-Thanks for your interest in improving Theta, this fork's desktop scientist surface
-built on the pi coding agent. This guide covers local setup, the
-test lanes, and what "done" means for a change.
+Thanks for your interest in improving Theta, an Agentic Research Environment (ARE)
+built on the pi coding agent. This guide covers local setup, the test lanes, and
+what "done" means for a change.
 
 ## Prerequisites
 

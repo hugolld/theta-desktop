@@ -47,6 +47,7 @@
 /video/playwright-report/
 **/*.tsbuildinfo
 .artifacts/
+.firecrawl/
 .cursor/
 .pnpm-store/
 .worktrees/

@@ -1,5 +1,10 @@
 # Architecture and ownership
 
+Theta is an Agentic Research Environment (ARE), a desktop workbench for scientists
+built on the pi coding agent. Its planned biomedicine domains are Medicinal
+Chemistry / CADD, Bioinformatics, and Big Data for Medicine / Clinics. No domain
+tooling exists yet, so that scope is direction, not shipped capability.
+
 Theta keeps the desktop app, portable contracts, catalogs, and Pi adapter separate. Code is grouped by the component that owns behavior and mutable state. Folder placement alone is not an ownership boundary; types and repository guards enforce the important dependency rules.
 
 The review/capture and custom extension-view additions are **implemented and verified within the documented macOS scope** as of September 22, 2026. The [final verification report](workspace-redesign-verification.md) separates baseline checks, Core Electron, real-provider workflows, external local-package loading and local packaged-app proof from the older [workspace foundation evidence](workspace-redesign-plan.md). It does not claim Windows/Linux validation or a notarized/published release.

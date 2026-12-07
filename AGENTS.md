@@ -12,7 +12,8 @@ These rules apply for the full session.
 
 ## Product
 
-- This repo is building a Codex-style desktop app for `pi`; preserve that product direction.
+- This repo is building Theta, an Agentic Research Environment (ARE). It is a desktop workbench for scientists on the `pi` agent. Preserve that product direction.
+- The ARE's first domain is biomedicine, with Medicinal Chemistry / CADD, Bioinformatics, and Big Data for Medicine / Clinics as the planned top subdomains. No domain tooling exists yet, so the domain scope is roadmap, not shipped capability.
 - Desktop work is not done until it is verified on the real Electron surface, not only by unit tests.
 - Transcript/timeline behavior, session correctness, and Codex-style UX are product features, not polish.
 - Prefer clean reimplementation over patching around local complexity.

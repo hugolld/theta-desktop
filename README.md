@@ -1,12 +1,19 @@
 # theta-desktop
 
-> **This fork is `theta-desktop`** — the Theta campaign's desktop scientist surface, forked
+> **This fork is `theta-desktop`** — the Theta campaign's Agentic Research Environment, forked
 > from [pi-gui](https://github.com/minghinmatthewlam/pi-gui) on 2026-11-22. Licensing here is
 > two-tier: upstream pi-gui code stays MIT ([LICENSE](./LICENSE)); Theta-authored files carry
 > the PolyForm Noncommercial License 1.0.0 ([LICENSE-THETA](./LICENSE-THETA.md)). See
 > [NOTICE](./NOTICE.md).
 
-The desktop app for the [pi](https://github.com/earendil-works/pi) coding agent.
+Theta is an Agentic Research Environment (ARE), a desktop workbench for scientists.
+It is built on the [pi](https://github.com/earendil-works/pi) coding agent, and it
+will carry agentic tools for research domains.
+
+The first domain is biomedicine, with three planned subdomains: Medicinal
+Chemistry / CADD, Bioinformatics, and Big Data for Medicine / Clinics. No domain
+tooling exists yet. The domain tools are the roadmap. Today Theta is the general
+workbench described below.
 
 [![Upstream code: MIT](https://img.shields.io/badge/upstream%20code-MIT-blue.svg)](./LICENSE)
 [![Theta files: PolyForm NC](https://img.shields.io/badge/Theta%20files-PolyForm%20NC%201.0.0-lightgrey.svg)](./LICENSE-THETA.md)

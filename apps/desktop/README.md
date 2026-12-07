@@ -1,6 +1,7 @@
 # Desktop App
 
-Codex-style Electron shell for `pi`, with Playwright E2E coverage organized by test lane.
+Theta's Electron app, the desktop surface of the Agentic Research Environment, built
+on `pi`. Playwright E2E coverage is organized by test lane.
 
 macOS is the primary desktop UI verification target. Pull-request CI runs the Core suite on Linux under Xvfb and pushes to `main` run it on macOS; Windows CI validates packaging only. The Linux run does not establish native macOS behavior.
 
