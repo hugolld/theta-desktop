@@ -59,6 +59,56 @@ test("the locale registry is well formed and covers its own preferences", () => 
   }
 });
 
+test("every message key is a dotted, flat path of letters, digits and hyphens", () => {
+  // Plural variants keep the documented `_<category>` suffix; nothing else may
+  // carry an underscore, and no key may carry a space or a nested-shape marker.
+  const keyShape =
+    /^[A-Za-z0-9][A-Za-z0-9-]*(\.[A-Za-z0-9][A-Za-z0-9-]*)*(_(zero|one|two|few|many|other))?$/;
+  for (const key of Object.keys(en)) {
+    expect(key, `message key ${key}`).toMatch(keyShape);
+  }
+});
+
+test("a script- or region-specific locale sits ahead of the broader one sharing its language", () => {
+  // The registry matches system tags first-match-wins, so a broader entry
+  // registered ahead of a refinement of itself swallows that locale's tags.
+  for (let earlier = 0; earlier < LOCALES.length; earlier++) {
+    for (let later = earlier + 1; later < LOCALES.length; later++) {
+      const earlierPrimary = languageTagParts(LOCALES[earlier].id).primary;
+      if (earlierPrimary !== languageTagParts(LOCALES[later].id).primary) {
+        continue;
+      }
+      const earlierSubtags = LOCALES[earlier].id.toLowerCase().split("-");
+      const laterSubtags = LOCALES[later].id.toLowerCase().split("-");
+      const laterRefinesEarlier =
+        laterSubtags.length > earlierSubtags.length &&
+        laterSubtags.slice(0, earlierSubtags.length).join("-") === earlierSubtags.join("-");
+      expect(
+        laterRefinesEarlier,
+        `locale ${LOCALES[later].id} refines ${LOCALES[earlier].id} but comes after it; register the specific locale first`,
+      ).toBe(false);
+    }
+  }
+});
+
+test("each locale covers every plural category its tag resolves to", () => {
+  for (const locale of LOCALES) {
+    const catalog = catalogs[locale.id];
+    const categories = new Intl.PluralRules(locale.id).resolvedOptions().pluralCategories;
+    for (const base of pluralBaseKeys) {
+      // A locale either translates the plain key (which resolvePluralMessage reads
+      // at every count) or carries a variant for each category its tag resolves to.
+      const covered =
+        catalog[base as MessageKey] !== undefined ||
+        categories.every((category) => catalog[`${base}_${category}` as MessageKey] !== undefined);
+      expect(
+        covered,
+        `locale ${locale.id} provides neither ${base} nor every ${categories.join("/")} form of it`,
+      ).toBe(true);
+    }
+  }
+});
+
 test("other locales define only English keys, with non-empty copy and the same placeholders", () => {
   for (const locale of LOCALES) {
     for (const [key, copy] of Object.entries(catalogs[locale.id])) {

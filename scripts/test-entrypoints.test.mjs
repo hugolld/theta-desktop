@@ -199,6 +199,75 @@ test("every desktop spec has a known lane and lane commands cannot mix suites", 
   }
 });
 
+test("core and native lane selectors discover only their lane and never tests/production", async () => {
+  const desktop = JSON.parse(await readFile(path.join(root, "apps/desktop/package.json"), "utf8"));
+  const configArg = "-c apps/desktop/playwright.config.ts";
+  for (const lane of ["core", "native"]) {
+    const command = desktop.scripts[`test:e2e:${lane}`];
+    assert.ok(command.includes(configArg), `${command} must pin the canonical config`);
+    const selectors = command
+      .slice(command.indexOf(configArg) + configArg.length)
+      .trim()
+      .split(/\s+/);
+    assert.ok(selectors.length > 0, `${command} must pass path selectors to playwright`);
+    const result = spawnSync(
+      process.execPath,
+      [
+        require.resolve("@playwright/test/cli"),
+        "test",
+        "--config",
+        "apps/desktop/playwright.config.ts",
+        ...selectors,
+        "--list",
+        "--reporter=json",
+      ],
+      {
+        cwd: root,
+        env: {
+          ...process.env,
+          CI: "true",
+          THETA_APP_TEST_LANE: lane,
+          THETA_APP_REAL_AUTH: "0",
+          THETA_APP_TEST_MODE: "background",
+          THETA_APP_TEST_WORKERS: "",
+          PLAYWRIGHT_JSON_OUTPUT_NAME: "",
+          PLAYWRIGHT_JSON_OUTPUT_FILE: "",
+        },
+        encoding: "utf8",
+        timeout: 120_000,
+        maxBuffer: 8 * 1024 * 1024,
+      },
+    );
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr + result.stdout);
+    const report = JSON.parse(result.stdout);
+    const files = new Set();
+    function visit(suites) {
+      for (const suite of suites ?? []) {
+        if (suite.file) files.add(suite.file);
+        visit(suite.suites);
+      }
+    }
+    visit(report.suites);
+    // Suite files come back relative to the config's testDir when discovery runs
+    // from the repo root; normalize every path against the repo root.
+    const testDir = path.join(root, "apps/desktop/tests");
+    const discovered = [...files].map((file) =>
+      path.relative(root, path.isAbsolute(file) ? file : path.resolve(testDir, file)),
+    );
+    assert.ok(discovered.length > 0, `the ${lane} lane must discover tests`);
+    // Direct proof instead of a comment: the lane's own selectors ran through real
+    // discovery, so a glob loosened to reach tests/production would be listed here
+    // and fail the assertion below.
+    for (const file of discovered) {
+      assert.ok(
+        file.startsWith(`apps/desktop/tests/${lane}/`),
+        `the ${lane} lane discovered ${file}, which is outside its lane directory`,
+      );
+    }
+  }
+});
+
 test("requested live runs fail before build when auth configuration is missing", () => {
   const script = path.join(root, "apps/desktop/scripts/require-live-auth.mjs");
   for (const env of [

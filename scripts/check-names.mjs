@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { readFile, readlink, realpath } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -108,6 +108,78 @@ function isSkipped(relativePath) {
   );
 }
 
+// The two identifiers a rename must never erase, and where they live: upstream's
+// package stays a declared dependency of the workspace, and the thin driver keeps
+// its name in its workspace package.json. See NOTICE.md.
+const PROTECTED_DEPENDENCY = "@earendil-works/pi-coding-agent";
+const PROTECTED_PACKAGE_NAME = "pi-sdk-driver";
+
+/**
+ * Assertions about the workspace's own structure, in the same spirit as the banned
+ * strings above: a rename or restructure that erases a protected name must fail
+ * `pnpm check` instead of passing silently.
+ */
+export async function collectWorkspaceIssues(rootDir = repoRoot) {
+  const issues = [];
+  // AGENTS.md is the repo instruction source of truth; root CLAUDE.md must stay a
+  // symlink onto it so both entry names always read the same rules.
+  try {
+    const link = await readlink(path.join(rootDir, "CLAUDE.md"));
+    const resolved = await realpath(path.resolve(rootDir, link));
+    const agentsReal = await realpath(path.join(rootDir, "AGENTS.md"));
+    if (resolved !== agentsReal) {
+      issues.push(`CLAUDE.md is a symlink to ${link}, which does not resolve to AGENTS.md`);
+    }
+  } catch {
+    issues.push("CLAUDE.md must be a symlink resolving to AGENTS.md");
+  }
+  const { stdout } = await execFileAsync("git", ["ls-files"], {
+    cwd: rootDir,
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  const packageJsonFiles = stdout
+    .split("\n")
+    .filter((file) => file === "package.json" || file.endsWith("/package.json"));
+  let protectedDependencyDeclared = false;
+  let protectedPackageNameKept = false;
+  for (const relativePath of packageJsonFiles) {
+    let content;
+    try {
+      content = await readFile(path.join(rootDir, relativePath), "utf8");
+    } catch {
+      // Removed between listing and reading; nothing to check.
+      continue;
+    }
+    let manifest;
+    try {
+      manifest = JSON.parse(content);
+    } catch {
+      continue;
+    }
+    const dependencyNames = Object.keys({
+      ...manifest.dependencies,
+      ...manifest.devDependencies,
+      ...manifest.peerDependencies,
+      ...manifest.optionalDependencies,
+    });
+    if (dependencyNames.includes(PROTECTED_DEPENDENCY)) {
+      protectedDependencyDeclared = true;
+    }
+    if (typeof manifest.name === "string" && manifest.name.includes(PROTECTED_PACKAGE_NAME)) {
+      protectedPackageNameKept = true;
+    }
+  }
+  if (!protectedDependencyDeclared) {
+    issues.push(`no package.json declares the protected dependency "${PROTECTED_DEPENDENCY}"`);
+  }
+  if (!protectedPackageNameKept) {
+    issues.push(
+      `no package.json name field keeps the protected identifier "${PROTECTED_PACKAGE_NAME}"`,
+    );
+  }
+  return issues;
+}
+
 export async function collectViolations(rootDir = repoRoot) {
   const { stdout } = await execFileAsync("git", ["ls-files"], {
     cwd: rootDir,
@@ -148,16 +220,30 @@ function usage() {
 }
 
 async function main() {
-  const violations = await collectViolations(usage());
-  if (violations.length > 0) {
-    const details = violations
-      .map(({ file, banned }) => `  ${file}: contains "${banned}"`)
-      .join("\n");
-    console.error(`Upstream brand names found in tracked files:\n${details}`);
-    process.exitCode = 1;
+  const root = usage();
+  const violations = await collectViolations(root);
+  // The workspace self-checks only make sense at the real repo: --root feeds the
+  // guard's fixture trees (see check-names.test.mjs), which have no workspace layout.
+  const workspaceIssues = process.argv.includes("--root") ? [] : await collectWorkspaceIssues(root);
+  if (violations.length === 0 && workspaceIssues.length === 0) {
+    console.log("No upstream brand names in tracked files.");
     return;
   }
-  console.log("No upstream brand names in tracked files.");
+  const details = [];
+  if (violations.length > 0) {
+    details.push("Upstream brand names found in tracked files:");
+    for (const { file, banned } of violations) {
+      details.push(`  ${file}: contains "${banned}"`);
+    }
+  }
+  if (workspaceIssues.length > 0) {
+    details.push("Protected workspace names drifted:");
+    for (const issue of workspaceIssues) {
+      details.push(`  ${issue}`);
+    }
+  }
+  console.error(details.join("\n"));
+  process.exitCode = 1;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -20,6 +20,28 @@ const typedProject = (files, project) => ({
   },
   rules: typedRules,
 });
+// Renderer-wide i18n and state conventions (see apps/desktop/src/i18n/AGENTS.md):
+// formatting follows the app's active locale, never Chromium's UI language, and
+// never a hardcoded "en-US".
+const desktopSrcSyntax = [
+  {
+    selector:
+      "MemberExpression[property.name='orchestrationChildren'], ObjectPattern > Property[key.name='orchestrationChildren']",
+    message:
+      "The window never receives orchestrationChildren. Read state.childThreadLinks for the parent/child tree.",
+  },
+  {
+    selector:
+      "CallExpression[callee.property.name=/^(toLocaleString|toLocaleDateString|toLocaleTimeString)$/][arguments.length=0]",
+    message:
+      "Locale-less toLocale* follows Chromium's UI language, not the app locale. Pass `locale` from useTranslation().",
+  },
+  {
+    selector: "Literal[value='en-US']",
+    message:
+      'Hardcoding "en-US" pins formatting to one locale. Pass `locale` from useTranslation().',
+  },
+];
 export default [
   {
     ignores: [
@@ -116,14 +138,23 @@ export default [
     // Window state pushes leave orchestrationChildren empty (they carry child
     // transcripts), so a renderer read would show data only until the next push.
     files: ["apps/desktop/src/**/*.{ts,tsx,mts,cts}"],
+    rules: { "no-restricted-syntax": ["error", ...desktopSrcSyntax] },
+  },
+  {
+    // Locale tags must be matched through languageTagParts() subtags, not string
+    // prefixes: a script-sensitive locale (zh-Hant, sr-Latn) registered after a
+    // broader one would never be selected if matching were prefix-based. Restates
+    // every src-scope selector because a later no-restricted-syntax config
+    // replaces, not extends, the earlier one.
+    files: ["apps/desktop/src/i18n/**/*.{ts,tsx,mts,cts}"],
     rules: {
       "no-restricted-syntax": [
         "error",
+        ...desktopSrcSyntax,
         {
-          selector:
-            "MemberExpression[property.name='orchestrationChildren'], ObjectPattern > Property[key.name='orchestrationChildren']",
+          selector: "CallExpression[callee.property.name='startsWith']",
           message:
-            "The window never receives orchestrationChildren. Read state.childThreadLinks for the parent/child tree.",
+            "Match locale tags through languageTagParts(), not startsWith: a prefix match swallows script/region-specific tags.",
         },
       ],
     },

@@ -15,6 +15,7 @@ import type {
   ReviewScope,
 } from "../../../contracts/review";
 import { isWorkingReviewScope, reviewStageActions } from "../../../contracts/review";
+import { useTranslation } from "../../i18n";
 import { InlineDiff } from "../../ui/diff-inline";
 import { ChevronDownIcon, FileIcon, MoreIcon, RefreshIcon, SidePanelIcon } from "../../ui/icons";
 import { extensionToLanguage } from "../../ui/syntax-highlight";
@@ -47,6 +48,7 @@ export function DiffPanel({
   onSelectionChange,
   onOpenFile,
 }: DiffPanelProps) {
+  const { locale } = useTranslation();
   const scopeKey = JSON.stringify(selection.scope);
   const requestedScope = useMemo(() => selection.scope, [scopeKey]);
   const queryKey = JSON.stringify([workspaceId, sessionId, selection.workspaceId, scopeKey]);
@@ -420,7 +422,9 @@ export function DiffPanel({
       ? [
           review.baseLabel,
           ...(review.headOid ? [`HEAD ${review.headOid.slice(0, 8)}`] : []),
-          ...(review.capturedAt ? [`Captured ${formatCaptureTime(review.capturedAt)}`] : []),
+          ...(review.capturedAt
+            ? [`Captured ${formatCaptureTime(review.capturedAt, locale)}`]
+            : []),
         ]
       : [];
 
@@ -744,9 +748,9 @@ function CoverageNotice({ coverage }: { readonly coverage: ReviewCoverage }) {
   );
 }
 
-function formatCaptureTime(value: string): string {
+function formatCaptureTime(value: string, locale: string): string {
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString(locale);
 }
 
 function errorMessage(error: unknown): string {
