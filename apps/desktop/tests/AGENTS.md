@@ -3,13 +3,8 @@
 Apply these rules under `apps/desktop/tests/`.
 
 - Use the lane scripts in `apps/desktop/package.json` before inventing ad hoc Playwright commands.
-- Pick the smallest lane that matches the changed surface:
-- `unit`: Node-level logic, storage and local Git contracts without launching Electron. Required through `pnpm check`.
-- `core`: credential-free Electron UI and local runtime integration, including deterministic local extensions and injected-event regressions. Required on every PR through four Linux (Xvfb) shards with two workers each; pushes to `main` rerun it on four macOS shards, one worker per runner, so macOS-only specs gate only after merge. Local Linux background runs use three workers by default; set `THETA_APP_TEST_WORKERS` to a positive integer to change that anywhere. Workers on one display share its clipboard, so run a clipboard failure alone to tell contention from a regression, then fix the contention. Use isolated fixtures; no real-auth source. Default for renderer, sidebar, composer, session, persistence, and worktree UI changes.
-- `live`: actual external-provider requests. The lane command requires explicit real-auth opt-in and an existing auth source before building. Use real-provider coverage for transcript, tool-call and parallel-run behavior that depends on actual agent execution. A skipped run is not provider proof.
-- `native`: macOS OS-surface flows such as keyboard shortcut routing, real clipboard paste, minimize and refocus. These are foreground-only and focus-sensitive. A stubbed picker result proves only application handling and belongs in Core; do not claim it proves OS picker selection.
-- `production`: opt-in higher-fidelity smokes such as real-auth `live`, packaged-app launch, and real macOS open-panel coverage. Keep these out of the default `core` and `native` globs so fast lanes stay stable.
-- `pnpm --filter @theta-desktop/desktop run test:e2e` currently runs only `core`. `test:e2e:all` runs core, live, and native; it does not include production, dev, or demo specs.
+- Pick the smallest lane that matches the changed surface; `apps/desktop/package.json` owns the lane definitions.
+- `native` specs are foreground-only and focus-sensitive. A stubbed picker result proves only application handling and belongs in Core; do not claim it proves OS picker selection.
 - For `native`, prefer the targeted native spec by default. Expand to `test:e2e:native` only when the change touches shared native helpers, multiple native specs, or lane-wide native behavior.
 - Keep `tests/production` behind dedicated scripts or direct `test:e2e:runner` invocations; do not place those specs under `tests/core` or `tests/native`.
 - Prefer repo lanes over manual Computer Use. If the local Codex skill `$pi-gui-computer-use-smoke` is installed, use it only for release-readiness sweeps on the real installed app or for focus-hostile native surfaces where Playwright is the wrong proof shape.

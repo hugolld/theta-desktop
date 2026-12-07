@@ -6,6 +6,8 @@ These rules apply for the full session.
 
 - Define success criteria before coding; if unclear, stop and clarify.
 - For non-trivial work, plan verification before editing: name the affected user flow, observable result, failure cases, and existing commands that prove them. Start with the checked-in [desktop verification skill](.agents/skills/verify-theta-desktop/SKILL.md) for desktop flows and [baseline checks](docs/ci-baseline.md) for repository checks.
+- Repository checks: run `pnpm check`; per-step detail lives in package.json scripts.
+- Show a representative violation that fails for every new guard rule.
 - Do not create or switch to new branches to start work unless the user explicitly asks; respect the current branch or worktree as intentional.
 - Commit in small focused checkpoints; don’t batch unrelated changes.
 - Before closing non-trivial implementation work, review the diff for unnecessary abstractions, duplicate paths, unsafe escapes, and obsolete code; simplify within scope and rerun affected checks.
@@ -44,9 +46,4 @@ These rules apply for the full session.
   and the `refs/pi-gui/snapshots/` refs in user repositories. See
   [NOTICE.md](./NOTICE.md).
 - User-facing UI copy says "Theta" where it means the assistant (for example "Ask Theta to…"). Keep `pi` in paths, CLI commands, package names, and identifiers.
-- `scripts/check-names.mjs` fails `pnpm check` when an upstream merge brings an old brand
-  name back: any `pi-gui`, `piApp`, `PiDesktop`, `PI_APP_`, or `PI_GUI_` outside the keep
-  names, or `app.setName("pi")` and `<title>pi</title>` anywhere. The exemptions are
-  `LICENSE`, `NOTICE.md`, `docs/`, `apps/website/`, `examples/`, `plans/`, the rename and
-  install-copy tooling, and README's fork note. [NOTICE.md](./NOTICE.md) lists the keep
-  names.
+- `scripts/check-names.mjs` fails `pnpm check` on a reintroduced old brand name; [NOTICE.md](./NOTICE.md) lists the keep names and exemptions.
