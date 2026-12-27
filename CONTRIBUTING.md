@@ -1,5 +1,12 @@
 # Contributing to theta-desktop
 
+> **Product development frozen (C0):** Development on the `theta-desktop` Codex-style workbench
+> is frozen. No further workbench panes, terminal/diff/worktree chrome, routing UI, or packaging
+> work will land here. This repository remains in place for reference and selective chassis
+> extraction; user-facing development moves to the new MIT-licensed generic personal research
+> companion desktop app in [`hugolld/theta`](https://github.com/hugolld/theta) (macOS first,
+> loading `theta-agent` as a `pi` package with no npm dependency).
+
 Thanks for your interest in improving Theta, an Agentic Research Environment (ARE)
 built on the pi coding agent. This guide covers local setup, the test lanes, and
 what "done" means for a change.
