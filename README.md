@@ -1,5 +1,14 @@
 # theta-desktop
 
+> **Product development frozen (C0):** Development on the `theta-desktop` Codex-style workbench
+> is frozen. No further workbench panes, terminal/diff/worktree chrome, routing UI, or packaging
+> work will land here. This repository remains in place for reference and selective chassis
+> extraction; existing code, [LICENSE](./LICENSE), [LICENSE-THETA](./LICENSE-THETA.md), and
+> [NOTICE](./NOTICE.md) stay intact. User-facing development moves to the new MIT-licensed
+> generic personal research companion desktop app in
+> [`hugolld/theta`](https://github.com/hugolld/theta) (macOS first, loading `theta-agent` as a
+> `pi` package with no npm dependency).
+>
 > **This fork is `theta-desktop`** — the Theta campaign's Agentic Research Environment, forked
 > from [pi-gui](https://github.com/minghinmatthewlam/pi-gui) on 2026-11-22. Licensing here is
 > two-tier: upstream pi-gui code stays MIT ([LICENSE](./LICENSE)); Theta-authored files carry

@@ -2,6 +2,13 @@
 
 These rules apply for the full session.
 
+## Status — Frozen (C0)
+
+- Product development on the Codex-style workbench (`theta-desktop`) is **frozen**. Do not add new workbench panes, terminal/diff/worktree chrome, routing UI, or packaging/release work here.
+- This repository remains in place for reference and selective chassis extraction. Do not delete existing code; keep [LICENSE](./LICENSE), [LICENSE-THETA.md](./LICENSE-THETA.md), and [NOTICE.md](./NOTICE.md) intact.
+- User-facing development moves to the new MIT-licensed generic personal research companion desktop app in `hugolld/theta` (macOS first, loading `theta-agent` as a `pi` package with no npm dependency).
+- Any code extracted from this repository into MIT-licensed `hugolld/theta` must respect the two-tier licensing boundary in [NOTICE.md](./NOTICE.md) (upstream code is MIT; Theta-authored files and edits are PolyForm NC unless cleanly rewritten under MIT or explicitly relicensed by the owner).
+
 ## Workflow
 
 - Define success criteria before coding; if unclear, stop and clarify.
@@ -12,12 +19,12 @@ These rules apply for the full session.
 - Commit in small focused checkpoints; don’t batch unrelated changes.
 - Before closing non-trivial implementation work, review the diff for unnecessary abstractions, duplicate paths, unsafe escapes, and obsolete code; simplify within scope and rerun affected checks.
 
-## Product
+## Product (Frozen — Reference Only)
 
-- This repo is building Theta, an Agentic Research Environment (ARE). It is a desktop workbench for scientists on the `pi` agent. Preserve that product direction.
-- The ARE's first domain is biomedicine, with Medicinal Chemistry / CADD, Bioinformatics, and Big Data for Medicine / Clinics as the planned top subdomains. No domain tooling exists yet, so the domain scope is roadmap, not shipped capability.
-- Desktop work is not done until it is verified on the real Electron surface, not only by unit tests.
-- Transcript/timeline behavior, session correctness, and Codex-style UX are product features, not polish.
+- This repo was building Theta as a Codex-style Agentic Research Environment (ARE) desktop workbench for scientists on the `pi` agent. That product direction is frozen here (see **Status — Frozen (C0)** above); user-facing development continues in `hugolld/theta` as a generic personal research companion.
+- The ARE's first domain was biomedicine, with Medicinal Chemistry / CADD, Bioinformatics, and Big Data for Medicine / Clinics as the planned top subdomains. No domain tooling shipped here.
+- If maintenance or extraction verification runs against this repo, desktop work is still verified on the real Electron surface, not only by unit tests.
+- Transcript/timeline behavior, session correctness, and Codex-style UX remain the reference baseline for this frozen tree.
 - Prefer clean reimplementation over patching around local complexity.
 
 ## Safety
